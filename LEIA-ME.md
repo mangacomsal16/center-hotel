@@ -1,0 +1,137 @@
+# Center Hotel — site novo
+
+Site estático (HTML + CSS + JS puro, sem dependências) reconstruído no estilo do site da
+Meliá, com a identidade do Center Hotel: logo recolorida para o **azul do cartão** e o
+motivo das **ondas do cartão** aplicado nos cantos das páginas.
+
+## Como abrir
+
+Basta abrir `index.html` no navegador. Para testar com um servidor local:
+
+```powershell
+python -m http.server 8787
+```
+
+E acessar `http://localhost:8787`.
+
+## Estrutura
+
+```
+index.html          Home: hero, barra de reservas, o hotel, acomodações,
+                    estrutura, restaurante, localização, galeria, CTA
+acomodacoes.html    Apartamentos (casal, família, grupos)
+estrutura.html      Piscinas, jogos, cinema, recreação, localização
+restaurante.html    Restaurante, buffet, bar, grupos
+galeria.html        Galeria com lightbox (setas do teclado funcionam) — 28 fotos
+                    em 4 colunas, 7 linhas exatas, sem sobra no fim
+contato.html        Formulário, telefones, e-mail e mapa
+assets/css/style.css
+assets/js/main.js
+assets/img/         Fotos do hotel + logos + ondas.svg
+.claude/launch.json Config do servidor local de preview
+```
+
+## Identidade visual
+
+| Token | Cor | Onde veio |
+|---|---|---|
+| `--azul` | `#1F6AD4` | azul das ondas do cartão — substitui o laranja da logo |
+| `--navy` | `#0E2A52` | fundo de seções escuras e rodapé |
+| `--azul-claro` | `#7E9BEF` | onda periwinkle do cartão |
+| `--gelo` | `#BCDCE6` | onda azul-gelo do cartão |
+| `--menta` | `#8FD0AE` | onda verde do cartão |
+| `--roxo` | `#7244C0` | fundo roxo do cartão (uso pontual) |
+| `--areia` | `#F7F4F0` | creme de fundo da logo |
+
+Todas as cores ficam em `:root`, no topo de `assets/css/style.css`.
+
+### Arquivos da marca
+
+| Arquivo | Uso |
+|---|---|
+| `logo-h-azul.png` | logo horizontal azul — cabeçalho |
+| `logo-h-branco.png` | logo horizontal branca — fundos escuros |
+| `logo-azul.png` | logo empilhada azul — impressos, redes |
+| `logo-branco.png` | logo empilhada branca — rodapé |
+| `marca-azul.png` / `marca-branco.png` | só o símbolo (sol + ondas) — favicon, avatar |
+| `ondas.svg` | fita de ondas do cartão, na vertical (faixa do hero) |
+| `ondas-h.svg` | a mesma fita na horizontal (divisores entre seções) |
+
+**Como as ondas estão distribuídas:**
+
+- **Faixa vertical no canto direito** (`<div class="ondas-canto">`, ou `ondas-borda`
+  no hero da home) nas seções azuis e nos heros das páginas internas — **menos na
+  última seção de cada página**, que fica só com a onda horizontal. É um
+  traço só por seção, que acompanha a altura — o filete branco não deforma porque o
+  SVG usa `vector-effect="non-scaling-stroke"`.
+- **Divisor horizontal** (`<div class="divisor">`) apenas na última seção, separando
+  o conteúdo do rodapé. As fitas têm folga nas duas bordas, então a onda não aparece
+  cortada. A seção que encosta nele leva a classe `secao--fim`, que reduz o espaço
+  embaixo para a onda subir.
+
+Para mudar a espessura da faixa lateral, mexa em `--ondas-w`; para a altura do
+divisor, em `.divisor`.
+
+A logo foi recolorida a partir do arquivo original, preservando o traço e a tipografia —
+só a cor mudou (vermelho/laranja → azul do cartão), com fundo transparente.
+
+## Dados de contato
+
+O hotel atende **só pelo WhatsApp (51) 99373-1024** — os telefones fixos saíram do site
+inteiro. O número e as regras de reserva ficam num lugar só, no topo de
+`assets/js/main.js`:
+
+```js
+var ZAP = '5551993731024';   // WhatsApp de reservas
+var MAX_HOSPEDES = 6;        // máximo de pessoas por apartamento
+var FIM_TEMPORADA_DIA = 28;  // temporada até 28 de fevereiro
+var FIM_TEMPORADA_MES = 1;   // 0 = janeiro, 1 = fevereiro
+```
+
+Mudando `FIM_TEMPORADA_*` ou `MAX_HOSPEDES` ali, o site todo acompanha.
+
+## Formulários
+
+Não há servidor por trás: os formulários montam a mensagem e abrem o **WhatsApp** com
+tudo escrito, começando por "Olá! Vim pelo site do Center Hotel". Não há envio por e-mail.
+
+**Regras já aplicadas em todos os formulários:**
+
+- Chegada e saída limitadas à temporada — a chegada vai até **27/02** e a saída até
+  **28/02**, para caber pelo menos uma diária. A virada de ano é automática.
+- A saída é sempre depois da chegada.
+- Hóspedes separados em **adultos** e **crianças**, somando no máximo **6 por
+  apartamento**. As opções que estourariam o limite ficam desabilitadas sozinhas.
+- Na página de contato, **nome e e-mail são obrigatórios**.
+
+**Mensagens prontas:** na página de contato há botões ("Valor da diária",
+"Disponibilidade", "Check-in e check-out", "Refeições", "Grupo ou excursão", "Itens do
+apartamento", "Estacionamento") que acrescentam a pergunta na caixa de mensagem. Logo
+abaixo há uma **prévia ao vivo** do texto exato que vai para o WhatsApp. Para mudar,
+editar ou acrescentar botões, basta mexer no `data-pronta="..."` em `contato.html`.
+
+## O que falta confirmar antes de publicar
+
+Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
+
+1. **Nomes e capacidades dos apartamentos** (`acomodacoes.html`) — foram usados
+   "Casal", "Família" e "Grupos"; ajuste para os nomes reais do hotel.
+2. **Itens do apartamento** (`acomodacoes.html`) — confirmar se há frigobar,
+   ar-condicionado e Wi-Fi para incluir na lista.
+3. **Check-in e check-out** e horário da recepção (`contato.html`).
+4. **Horários de café da manhã, almoço e jantar** (`restaurante.html`).
+5. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
+6. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps registra
+   "R. Edith Lurdes, 288". O site usa a grafia do cartão — vale conferir qual é a oficial.
+
+## Publicação
+
+Como é um site estático, sobe em qualquer hospedagem:
+
+- **Netlify / Vercel / Cloudflare Pages**: arraste a pasta inteira. Grátis e com HTTPS.
+- **Hospedagem tradicional**: envie todos os arquivos por FTP para a pasta pública.
+- Depois é só apontar o domínio `centerhotelrs.com.br` para o novo endereço.
+
+As fotos vieram do site atual do hotel e foram redimensionadas para carregar rápido
+(site inteiro: ~5 MB). Fotos novas, de preferência na horizontal e com boa luz,
+melhoram muito o resultado — principalmente das três piscinas, da fachada e dos quartos.

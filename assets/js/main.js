@@ -1,0 +1,293 @@
+/* =========================================================
+   CENTER HOTEL — scripts do site
+   ========================================================= */
+(function () {
+  'use strict';
+
+  /* ---- Configuração (mude aqui e vale no site todo) ---- */
+  var ZAP = '5551993731024';          // WhatsApp de reservas — único telefone do hotel
+  var MAX_HOSPEDES = 6;               // o apartamento acomoda no máximo 6 pessoas
+  var FIM_TEMPORADA_DIA = 28;         // a temporada vai até 28 de fevereiro
+  var FIM_TEMPORADA_MES = 1;          // 0 = janeiro, 1 = fevereiro
+
+  var $  = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  /* ---------- Datas ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function brDate(v) {
+    if (!v) return '—';
+    var p = String(v).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : v;
+  }
+  function hoje() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function fimDaTemporada() {
+    var h = hoje();
+    var f = new Date(h.getFullYear(), FIM_TEMPORADA_MES, FIM_TEMPORADA_DIA);
+    if (h > f) f = new Date(h.getFullYear() + 1, FIM_TEMPORADA_MES, FIM_TEMPORADA_DIA);
+    return f;
+  }
+  function somaDias(v, n) { var d = new Date(v + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); }
+  function maisUmDia(v) { return somaDias(v, 1); }
+
+  var HOJE = iso(hoje());
+  var FIM  = iso(fimDaTemporada());   // última data de saída: 28 de fevereiro
+  var FIM_ENTRADA = somaDias(FIM, -1); // última chegada, para caber ao menos uma diária
+
+  /* ---------- Hóspedes (máx. 6, adultos + crianças) ---------- */
+  function textoHospedes(a, c) {
+    a = a || 0; c = c || 0;
+    var t = a + (a === 1 ? ' adulto' : ' adultos');
+    if (c > 0) t += ' e ' + c + (c === 1 ? ' criança' : ' crianças');
+    return t;
+  }
+  function limitarHospedes(form) {
+    var A = $('[name="adultos"]', form), C = $('[name="criancas"]', form);
+    if (!A || !C) return;
+    var a = parseInt(A.value, 10) || 1;
+    var c = parseInt(C.value, 10) || 0;
+    if (a + c > MAX_HOSPEDES) { c = Math.max(0, MAX_HOSPEDES - a); C.value = String(c); }
+    $$('option', C).forEach(function (o) { o.disabled = (a + (parseInt(o.value, 10) || 0)) > MAX_HOSPEDES; });
+    $$('option', A).forEach(function (o) { o.disabled = ((parseInt(o.value, 10) || 0) + c) > MAX_HOSPEDES; });
+  }
+
+  /* ---------- Prepara todo formulário (datas + hóspedes) ---------- */
+  function prepararForm(form) {
+    var ent = $('[name="entrada"]', form), sai = $('[name="saida"]', form);
+    if (ent) {
+      ent.min = HOJE; ent.max = FIM_ENTRADA;
+      if (!ent.value || ent.value > FIM_ENTRADA) ent.value = HOJE > FIM_ENTRADA ? FIM_ENTRADA : HOJE;
+    }
+    if (sai) {
+      sai.max = FIM;
+      sai.min = ent && ent.value ? maisUmDia(ent.value) : HOJE;
+      if (!sai.value || sai.value <= (ent ? ent.value : '')) {
+        sai.value = ent && ent.value ? maisUmDia(ent.value) : HOJE;
+      }
+      if (sai.value > FIM) sai.value = FIM;
+    }
+    if (ent && sai) {
+      ent.addEventListener('change', function () {
+        if (ent.value > FIM_ENTRADA) ent.value = FIM_ENTRADA;
+        sai.min = maisUmDia(ent.value);
+        if (sai.value <= ent.value) sai.value = maisUmDia(ent.value);
+        if (sai.value > FIM) sai.value = FIM;
+        atualizarPrevia();
+      });
+      sai.addEventListener('change', function () {
+        if (sai.value > FIM) sai.value = FIM;
+        if (ent.value && sai.value <= ent.value) sai.value = maisUmDia(ent.value);
+        atualizarPrevia();
+      });
+    }
+    limitarHospedes(form);
+    $$('[name="adultos"],[name="criancas"]', form).forEach(function (s) {
+      s.addEventListener('change', function () { limitarHospedes(form); atualizarPrevia(); });
+    });
+  }
+
+  /* ---------- Mensagens prontas para o WhatsApp ---------- */
+  function abrirZap(texto) {
+    window.open('https://wa.me/' + ZAP + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+  }
+
+  function msgReserva(form) {
+    var ent = $('[name="entrada"]', form), sai = $('[name="saida"]', form);
+    var a = parseInt(($('[name="adultos"]', form) || {}).value, 10) || 2;
+    var c = parseInt(($('[name="criancas"]', form) || {}).value, 10) || 0;
+    return 'Olá! Vim pelo site do Center Hotel e gostaria de verificar a disponibilidade.'
+      + '\n\n• Chegada: ' + brDate(ent && ent.value)
+      + '\n• Saída: ' + brDate(sai && sai.value)
+      + '\n• Hóspedes: ' + textoHospedes(a, c)
+      + '\n\nPodem me passar os valores, por favor?';
+  }
+
+  function msgContato(form) {
+    var d = new FormData(form);
+    var a = parseInt(d.get('adultos'), 10) || 2;
+    var c = parseInt(d.get('criancas'), 10) || 0;
+    var L = ['Olá! Vim pelo site do Center Hotel.', ''];
+    L.push('Assunto: ' + (d.get('assunto') || 'Contato'));
+    L.push('');
+    L.push('• Nome: ' + (d.get('nome') || '—'));
+    L.push('• E-mail: ' + (d.get('email') || '—'));
+    if ((d.get('telefone') || '').trim()) L.push('• Telefone: ' + d.get('telefone'));
+    L.push('• Período: ' + brDate(d.get('entrada')) + ' a ' + brDate(d.get('saida')));
+    L.push('• Hóspedes: ' + textoHospedes(a, c));
+    if (d.get('apartamentos')) L.push('• Apartamentos: ' + d.get('apartamentos'));
+    var m = (d.get('mensagem') || '').trim();
+    if (m) { L.push(''); L.push(m); }
+    return L.join('\n');
+  }
+
+  /* ---------- Prévia ao vivo da mensagem ---------- */
+  var formContato = $('[data-contato]');
+  var caixaPrevia = $('[data-previa]');
+  function atualizarPrevia() {
+    if (!formContato || !caixaPrevia) return;
+    caixaPrevia.textContent = msgContato(formContato);
+  }
+
+  /* ---------- Barra de reservas ---------- */
+  $$('[data-reserva]').forEach(function (form) {
+    prepararForm(form);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      abrirZap(msgReserva(form));
+    });
+  });
+
+  /* ---------- Formulário de contato ---------- */
+  if (formContato) {
+    prepararForm(formContato);
+
+    // sugestões de mensagem: acrescentam o texto na caixa
+    $$('[data-pronta]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var campo = $('[name="mensagem"]', formContato);
+        if (!campo) return;
+        var atual = campo.value.trim();
+        var novo = b.getAttribute('data-pronta');
+        if (atual.indexOf(novo) === -1) campo.value = atual ? atual + '\n' + novo : novo;
+        campo.focus();
+        atualizarPrevia();
+      });
+    });
+
+    formContato.addEventListener('input', atualizarPrevia);
+    formContato.addEventListener('change', atualizarPrevia);
+    atualizarPrevia();
+
+    formContato.addEventListener('submit', function (e) {
+      e.preventDefault();                 // o navegador já validou nome e e-mail
+      abrirZap(msgContato(formContato));
+      var ok = $('.form-ok');
+      if (ok) ok.hidden = false;
+    });
+  }
+
+  /* ---------- Menu mobile ---------- */
+  var hamb = $('.hamb');
+  if (hamb) {
+    hamb.addEventListener('click', function () {
+      var aberto = document.body.classList.toggle('menu-aberto');
+      hamb.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+      document.body.style.overflow = aberto ? 'hidden' : '';
+    });
+    $$('.painel a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        document.body.classList.remove('menu-aberto');
+        hamb.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      });
+    });
+  }
+
+  /* ---------- Cabeçalho + barra fixa ---------- */
+  var topo = $('.topo'), barra = $('.reserva-fixa'), caixa = $('.reserva');
+  function aoRolar() {
+    var y = window.pageYOffset;
+    if (topo) topo.classList.toggle('fixo', y > 8);
+    if (barra && caixa) {
+      var limite = caixa.getBoundingClientRect().bottom + y;
+      barra.classList.toggle('visivel', y > limite + 40);
+    }
+  }
+  var pedindo = false;
+  window.addEventListener('scroll', function () {
+    if (pedindo) return;
+    pedindo = true;
+    window.requestAnimationFrame(function () { aoRolar(); pedindo = false; });
+  }, { passive: true });
+  aoRolar();
+
+  // a barra fixa leva as escolhas feitas na barra principal
+  var botaoFixo = $('.reserva-fixa .btn');
+  if (botaoFixo && caixa) {
+    var formPrincipal = $('[data-reserva]', caixa);
+    botaoFixo.addEventListener('click', function (e) {
+      if (!formPrincipal) return;
+      e.preventDefault();
+      abrirZap(msgReserva(formPrincipal));
+    });
+  }
+
+  /* ---------- Carrossel ---------- */
+  $$('.carrossel').forEach(function (c) {
+    var trilho = $('.trilho', c), ant = $('[data-ant]', c), prox = $('[data-prox]', c);
+    if (!trilho) return;
+    function passo() {
+      var item = trilho.firstElementChild;
+      if (!item) return 300;
+      var gap = parseFloat(getComputedStyle(trilho).columnGap) || 18;
+      return item.getBoundingClientRect().width + gap;
+    }
+    function estado() {
+      if (!ant || !prox) return;
+      ant.disabled = trilho.scrollLeft < 8;
+      prox.disabled = trilho.scrollLeft + trilho.clientWidth >= trilho.scrollWidth - 8;
+    }
+    if (ant)  ant.addEventListener('click',  function () { trilho.scrollBy({ left: -passo(), behavior: 'smooth' }); });
+    if (prox) prox.addEventListener('click', function () { trilho.scrollBy({ left:  passo(), behavior: 'smooth' }); });
+    trilho.addEventListener('scroll', estado, { passive: true });
+    window.addEventListener('resize', estado);
+    estado();
+  });
+
+  /* ---------- Galeria com lupa ---------- */
+  var lupa = $('.lupa');
+  if (lupa) {
+    var fotos = $$('[data-foto]');
+    var alvo = $('.lupa img');
+    var conta = $('.lupa .conta');
+    var atual = 0;
+
+    function mostrar(i) {
+      if (!fotos.length) return;
+      atual = (i + fotos.length) % fotos.length;
+      var b = fotos[atual], img = $('img', b);
+      alvo.src = b.dataset.foto || (img && img.src);
+      alvo.alt = (img && img.alt) || '';
+      if (conta) conta.textContent = (atual + 1) + ' / ' + fotos.length;
+    }
+    function abrir(i) {
+      mostrar(i);
+      lupa.classList.add('ativa');
+      document.body.style.overflow = 'hidden';
+      var f = $('.fechar', lupa); if (f) f.focus();
+    }
+    function fechar() { lupa.classList.remove('ativa'); document.body.style.overflow = ''; }
+
+    fotos.forEach(function (b, i) { b.addEventListener('click', function () { abrir(i); }); });
+    $('.lupa .fechar').addEventListener('click', fechar);
+    $('.lupa .ant').addEventListener('click', function () { mostrar(atual - 1); });
+    $('.lupa .prox').addEventListener('click', function () { mostrar(atual + 1); });
+    lupa.addEventListener('click', function (e) { if (e.target === lupa) fechar(); });
+    document.addEventListener('keydown', function (e) {
+      if (!lupa.classList.contains('ativa')) return;
+      if (e.key === 'Escape') fechar();
+      if (e.key === 'ArrowRight') mostrar(atual + 1);
+      if (e.key === 'ArrowLeft') mostrar(atual - 1);
+    });
+  }
+
+  /* ---------- Revelar ao rolar ---------- */
+  var alvos = $$('.rev');
+  if ('IntersectionObserver' in window && alvos.length) {
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('vis'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    alvos.forEach(function (el, i) {
+      el.style.transitionDelay = (Math.min(i % 4, 3) * 70) + 'ms';
+      io.observe(el);
+    });
+  } else {
+    alvos.forEach(function (el) { el.classList.add('vis'); });
+  }
+
+  /* ---------- Ano no rodapé ---------- */
+  $$('[data-ano]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
+})();
