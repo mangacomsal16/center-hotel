@@ -126,12 +126,35 @@ Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
 
 ## Publicação
 
-Como é um site estático, sobe em qualquer hospedagem:
+O site está no ar em **https://mangacomsal16.github.io/center-hotel/**,
+publicado pelo GitHub Pages a partir do repositório
+https://github.com/mangacomsal16/center-hotel (branch `main`, pasta raiz).
 
-- **Netlify / Vercel / Cloudflare Pages**: arraste a pasta inteira. Grátis e com HTTPS.
-- **Hospedagem tradicional**: envie todos os arquivos por FTP para a pasta pública.
-- Depois é só apontar o domínio `centerhotelrs.com.br` para o novo endereço.
+Para atualizar, é só mandar as mudanças para o `main`:
+
+```powershell
+git add -A; git commit -m "o que mudou"; git push
+```
+
+O Pages republica sozinho em um ou dois minutos.
+
+### Apontar o domínio do hotel
+
+Quando quiser usar `centerhotelrs.com.br` no lugar do endereço do github.io:
+
+1. No repositório, em **Settings › Pages › Custom domain**, escreva o domínio.
+2. No painel do registrador do domínio, criar os registros DNS:
+   - `A` para `185.199.108.153`, `185.199.109.153`, `185.199.110.153` e `185.199.111.153`
+   - `CNAME` de `www` para `mangacomsal16.github.io`
+3. Marcar **Enforce HTTPS** depois que o GitHub validar o domínio.
+4. Trocar as URLs absolutas das tags `og:` e `canonical` no `<head>` das seis
+   páginas, que hoje apontam para o endereço do github.io.
+
+### Outras hospedagens
+
+Como é um site estático, também sobe em Netlify, Vercel ou Cloudflare Pages —
+basta arrastar a pasta — ou em hospedagem tradicional por FTP.
 
 As fotos vieram do site atual do hotel e foram redimensionadas para carregar rápido
 (site inteiro: ~5 MB). Fotos novas, de preferência na horizontal e com boa luz,
-melhoram muito o resultado — principalmente das três piscinas, da fachada e dos quartos.
+melhoram muito o resultado — principalmente das duas piscinas, da fachada e dos quartos.
