@@ -19,10 +19,10 @@
   /* Neutros */
   --tinta:   #15181D;
   --grafite: #3A4048;
-  --cinza:   #6B7280;
-  --linha:   #E6E3DE;
-  --areia:   #F7F4F0;       /* fundo creme da logo */
-  --areia-2: #EFEBE5;
+  --cinza:   #5A6472;
+  --linha:   #DCE4EC;
+  --azul-bebe:   #E4EFFA;   /* fundo claro das seções */
+  --azul-bebe-2: #CFE2F5;   /* um tom abaixo: etiquetas e fundos de foto */
   --branco:  #FFFFFF;
 
   --fonte: 'Inter', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
@@ -184,7 +184,7 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 /* ---------- 7. Hero ---------- */
 /* a primeira tela (cabeçalho + hero + barra de reservas) cabe sem rolar */
 .hero{
-  position:relative; margin-top:var(--topo-h); background:var(--areia);
+  position:relative; margin-top:var(--topo-h); background:var(--azul-bebe);
   display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
   min-height:calc(100vh - var(--topo-h) - 92px);
   min-height:calc(100svh - var(--topo-h) - 92px);
@@ -230,14 +230,14 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .campo > div{ min-width:0; flex:1; }
 .mini-max{
   display:inline-block; margin-left:6px; padding:1px 6px; border-radius:2px;
-  background:var(--areia-2); color:var(--grafite); font-size:.62rem; letter-spacing:.08em;
+  background:var(--azul-bebe-2); color:var(--grafite); font-size:.62rem; letter-spacing:.08em;
 }
 .hospedes{ display:flex; gap:8px; }
 .hospedes select{ flex:1 1 0; min-width:0; }
 .reserva .btn{ border-radius:0; padding-inline:clamp(26px,3vw,46px); }
 .reserva-nota{
   display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center;
-  padding:13px 24px; font-size:.8rem; color:var(--cinza); background:var(--areia);
+  padding:13px 24px; font-size:.8rem; color:var(--cinza); background:var(--azul-bebe);
   border:1px solid var(--linha); border-top:0;
 }
 .reserva-nota b{ color:var(--grafite); font-weight:600; }
@@ -257,7 +257,7 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 
 /* ---------- 9. Seções ---------- */
 .secao{ padding:clamp(66px,8.5vw,128px) 0; }
-.secao--areia{ background:var(--areia); }
+.secao--azul{ background:var(--azul-bebe); }
 /* a última seção respira menos embaixo, para a onda horizontal subir */
 .secao--fim{ padding-bottom:clamp(36px,4vw,64px); }
 .secao--navy{ background:var(--navy); color:#fff; position:relative; overflow:hidden; }
@@ -276,7 +276,6 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   position:absolute; right:0; bottom:-42px; width:52%; aspect-ratio:1/1; object-fit:cover;
   border:9px solid #fff; box-shadow:var(--sombra);
 }
-.colagem--areia img:last-child{ border-color:var(--areia); }
 
 /* Lista de destaques */
 .destaques{
@@ -297,8 +296,9 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .grade--2{ grid-template-columns:repeat(2,1fr); }
 .grade--4{ grid-template-columns:repeat(4,1fr); }
 
-.card{ display:flex; flex-direction:column; background:#fff; }
-.card-foto{ position:relative; overflow:hidden; aspect-ratio:4/3; background:var(--areia-2); }
+/* sem fundo próprio: o texto do cartão assenta direto na cor da seção */
+.card{ display:flex; flex-direction:column; background:transparent; }
+.card-foto{ position:relative; overflow:hidden; aspect-ratio:4/3; background:var(--azul-bebe-2); }
 .card-foto img{ width:100%; height:100%; object-fit:cover; transition:transform .85s cubic-bezier(.22,.61,.36,1); }
 .card:hover .card-foto img{ transform:scale(1.055); }
 .card-tag{
@@ -310,7 +310,7 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .card-corpo p{ font-size:.93rem; color:var(--cinza); margin-bottom:18px; }
 .card-corpo .seta{ margin-top:auto; align-self:flex-start; }
 .card-itens{ list-style:none; margin:0 0 20px; padding:0; display:flex; flex-wrap:wrap; gap:7px; }
-.card-itens li{ font-size:.775rem; color:var(--grafite); background:var(--areia); padding:5px 11px; border-radius:2px; }
+.card-itens li{ font-size:.775rem; color:var(--grafite); background:var(--azul-bebe-2); padding:5px 11px; border-radius:2px; }
 
 /* Mosaico de estrutura */
 .mosaico{ display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,1.3vw,18px); }
@@ -361,7 +361,7 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 /* grade fechada: 28 fotos em 4 colunas = 7 linhas exatas, sem sobra */
 .galeria{ display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(10px,1.2vw,16px); }
 .galeria button{
-  display:block; width:100%; padding:0; border:0; background:var(--areia-2); cursor:zoom-in;
+  display:block; width:100%; padding:0; border:0; background:var(--azul-bebe-2); cursor:zoom-in;
   overflow:hidden; aspect-ratio:4/3;
 }
 .galeria img{
@@ -412,7 +412,7 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .prontas button:active{ transform:translateY(1px); }
 
 /* prévia da mensagem que vai para o WhatsApp */
-.previa{ border:1px solid var(--linha); border-left:3px solid var(--azul); background:var(--areia); padding:16px 18px; }
+.previa{ border:1px solid var(--linha); border-left:3px solid var(--azul); background:var(--azul-bebe); padding:16px 18px; }
 .previa > b{
   display:block; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase;
   color:var(--cinza); font-weight:600; margin-bottom:9px;

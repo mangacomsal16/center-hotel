@@ -41,7 +41,8 @@ assets/img/         Fotos do hotel + logos + ondas.svg
 | `--gelo` | `#BCDCE6` | onda azul-gelo do cartão |
 | `--menta` | `#8FD0AE` | onda verde do cartão |
 | `--roxo` | `#7244C0` | fundo roxo do cartão (uso pontual) |
-| `--areia` | `#F7F4F0` | creme de fundo da logo |
+| `--azul-bebe` | `#E4EFFA` | azul bebê: fundo do hero e das seções claras |
+| `--azul-bebe-2` | `#CFE2F5` | um tom abaixo: etiquetas e fundo das fotos |
 
 Todas as cores ficam em `:root`, no topo de `assets/css/style.css`.
 
