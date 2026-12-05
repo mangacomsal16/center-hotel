@@ -2,3 +2,6 @@
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# tarifário: documento interno, não vai para o site
+_tarifario/
