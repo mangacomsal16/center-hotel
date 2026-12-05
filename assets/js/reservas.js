@@ -1,0 +1,218 @@
+/* =========================================================
+   CENTER HOTEL — página de reservas
+   Calendário da temporada + cálculo do valor ao vivo
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var ZAP = '5551993731024';
+  var MAX_HOSPEDES = 6;
+  var FIM_DIA = 28, FIM_MES = 1;          // temporada até 28 de fevereiro
+
+  var $  = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var cal = $('[data-calendario]');
+  if (!cal) return;
+
+  /* ---------- Datas ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function doIso(v) { return new Date(v + 'T12:00:00'); }
+  function br(v) { if (!v) return '—'; var p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function hoje() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function fimTemporada() {
+    var h = hoje(), f = new Date(h.getFullYear(), FIM_MES, FIM_DIA);
+    if (h > f) f = new Date(h.getFullYear() + 1, FIM_MES, FIM_DIA);
+    return f;
+  }
+  function noites(a, b) { return Math.round((doIso(b) - doIso(a)) / 864e5); }
+
+  var INICIO = hoje(), FIM = fimTemporada();
+  var MESES = ['janeiro','fevereiro','março','abril','maio','junho',
+               'julho','agosto','setembro','outubro','novembro','dezembro'];
+  var DIAS = ['D','S','T','Q','Q','S','S'];
+
+  /* lista de meses da temporada, do mês de hoje até fevereiro */
+  var mesesTemporada = [];
+  (function () {
+    var m = new Date(INICIO.getFullYear(), INICIO.getMonth(), 1);
+    var ultimo = new Date(FIM.getFullYear(), FIM.getMonth(), 1);
+    while (m <= ultimo) { mesesTemporada.push(new Date(m)); m.setMonth(m.getMonth() + 1); }
+  })();
+
+  var paginaMes = 0;                       // índice do 1º mês mostrado
+  var entrada = null, saida = null;        // ISO ou null
+
+  /* ---------- Desenha o calendário ---------- */
+  function desenhar() {
+    var caixa = $('.cal-meses', cal);
+    caixa.innerHTML = '';
+    var quantos = window.matchMedia('(max-width:720px)').matches ? 1 : 2;
+    for (var k = 0; k < quantos; k++) {
+      var m = mesesTemporada[paginaMes + k];
+      if (m) caixa.appendChild(mes(m));
+    }
+    $('[data-mes-ant]', cal).disabled = paginaMes <= 0;
+    $('[data-mes-prox]', cal).disabled = paginaMes + quantos >= mesesTemporada.length;
+  }
+
+  function mes(data) {
+    var div = document.createElement('div');
+    div.className = 'cal-mes';
+    var h = document.createElement('h4');
+    h.textContent = MESES[data.getMonth()] + ' de ' + data.getFullYear();
+    div.appendChild(h);
+
+    var sem = document.createElement('div');
+    sem.className = 'cal-semana';
+    DIAS.forEach(function (d) { var s = document.createElement('span'); s.textContent = d; sem.appendChild(s); });
+    div.appendChild(sem);
+
+    var grade = document.createElement('div');
+    grade.className = 'cal-dias';
+    var primeiro = new Date(data.getFullYear(), data.getMonth(), 1);
+    var total = new Date(data.getFullYear(), data.getMonth() + 1, 0).getDate();
+    for (var v = 0; v < primeiro.getDay(); v++) grade.appendChild(document.createElement('span'));
+
+    for (var d = 1; d <= total; d++) {
+      var dia = new Date(data.getFullYear(), data.getMonth(), d);
+      var val = iso(dia);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = d;
+      b.dataset.dia = val;
+      b.disabled = dia < INICIO || dia > FIM;
+      if (!b.disabled) {
+        if (val === entrada || val === saida) b.classList.add('ponta');
+        else if (entrada && saida && val > entrada && val < saida) b.classList.add('faixa');
+        b.setAttribute('aria-label', d + ' de ' + MESES[data.getMonth()]);
+      }
+      grade.appendChild(b);
+    }
+    div.appendChild(grade);
+    return div;
+  }
+
+  /* ---------- Seleção ---------- */
+  cal.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dia]');
+    if (!b || b.disabled) return;
+    var v = b.dataset.dia;
+    if (!entrada || saida || v <= entrada) { entrada = v; saida = null; }
+    else { saida = v; }
+    desenhar(); atualizar();
+  });
+  $('[data-mes-ant]', cal).addEventListener('click', function () { paginaMes = Math.max(0, paginaMes - 1); desenhar(); });
+  $('[data-mes-prox]', cal).addEventListener('click', function () { paginaMes++; desenhar(); });
+  window.addEventListener('resize', desenhar);
+
+  /* ---------- Preços ---------- */
+  function numero(txt) {
+    var n = parseFloat(String(txt).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+    return isFinite(n) ? n : 0;
+  }
+  function preco(chave) {
+    var el = document.querySelector('[data-preco="' + chave + '"]');
+    return el ? numero(el.textContent) : 0;
+  }
+  function moeda(v) {
+    return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+  }
+  function diaria(pessoas) { return preco('diaria-' + Math.min(MAX_HOSPEDES, Math.max(2, pessoas))); }
+
+  /* ---------- Hóspedes ---------- */
+  function limitar() {
+    var A = $('[name="adultos"]'), C = $('[name="criancas"]');
+    var a = parseInt(A.value, 10) || 1, c = parseInt(C.value, 10) || 0;
+    if (a + c > MAX_HOSPEDES) { c = Math.max(0, MAX_HOSPEDES - a); C.value = String(c); }
+    $$('option', C).forEach(function (o) { o.disabled = (a + (parseInt(o.value, 10) || 0)) > MAX_HOSPEDES; });
+    $$('option', A).forEach(function (o) { o.disabled = ((parseInt(o.value, 10) || 0) + c) > MAX_HOSPEDES; });
+    return { a: a, c: c };
+  }
+  function textoHospedes(a, c) {
+    var t = a + (a === 1 ? ' adulto' : ' adultos');
+    if (c > 0) t += ' e ' + c + (c === 1 ? ' criança' : ' crianças');
+    return t;
+  }
+
+  /* ---------- Resumo ---------- */
+  function atualizar() {
+    var g = limitar();
+    var aptos = parseInt(($('[name="apartamentos"]') || {}).value, 10) || 1;
+    var n = (entrada && saida) ? noites(entrada, saida) : 0;
+    var pessoas = g.a + g.c;
+    var tarifa = diaria(pessoas), taxa = preco('taxa');
+    var hospedagem = tarifa * n * aptos;
+    var total = hospedagem + (n ? taxa : 0);
+    var temPreco = tarifa > 0;
+
+    $('[data-res="periodo"]').textContent = (entrada && saida)
+      ? br(entrada) + ' a ' + br(saida)
+      : (entrada ? br(entrada) + ' — escolha a saída' : 'Escolha as datas');
+    $('[data-res="noites"]').textContent = n ? n + (n === 1 ? ' noite' : ' noites') : '—';
+    $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c);
+    $('[data-res="apartamentos"]').textContent = aptos + (aptos === 1 ? ' apartamento' : ' apartamentos');
+    $('[data-res="diaria"]').textContent = temPreco ? moeda(tarifa) : 'sob consulta';
+    $('[data-res="hospedagem"]').textContent = (temPreco && n) ? moeda(hospedagem) : '—';
+    $('[data-res="taxa"]').textContent = (taxa > 0 && n) ? moeda(taxa) : (taxa > 0 ? moeda(taxa) : 'sob consulta');
+    $('[data-res="total"]').textContent = (temPreco && n) ? moeda(total) : 'Sob consulta';
+
+    var aviso = $('[data-res="aviso"]');
+    if (!temPreco) aviso.textContent = 'Os valores da temporada ainda não estão publicados. Envie as datas e a recepção responde com o orçamento.';
+    else if (!n) aviso.textContent = 'Escolha a chegada e a saída no calendário para ver o total.';
+    else aviso.textContent = 'Valor para ' + n + (n === 1 ? ' noite' : ' noites') + ', já com a taxa de reserva. A confirmação é feita pela recepção.';
+
+    var btn = $('[data-res="enviar"]');
+    btn.textContent = (temPreco && n) ? 'Reservar pelo WhatsApp' : 'Consultar valores no WhatsApp';
+    btn.onclick = function () {
+      var L = ['Olá! Vim pelo site do Center Hotel e gostaria de reservar.', ''];
+      L.push('• Chegada: ' + br(entrada));
+      L.push('• Saída: ' + br(saida));
+      if (n) L.push('• Noites: ' + n);
+      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c));
+      L.push('• Apartamentos: ' + aptos);
+      if (temPreco && n) {
+        L.push('');
+        L.push('Valor estimado pelo site: ' + moeda(total) + ' (diária ' + moeda(tarifa) +
+               ' × ' + n + (n === 1 ? ' noite' : ' noites') + (aptos > 1 ? ' × ' + aptos + ' apartamentos' : '') +
+               (taxa > 0 ? ' + taxa ' + moeda(taxa) : '') + ')');
+        L.push('Podem confirmar, por favor?');
+      } else {
+        L.push('');
+        L.push('Podem me passar os valores, por favor?');
+      }
+      window.open('https://wa.me/' + ZAP + '?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');
+    };
+  }
+
+  /* ---------- Datas vindas da barra de reservas ---------- */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var e = q.get('entrada'), s = q.get('saida');
+    if (e && /^\d{4}-\d{2}-\d{2}$/.test(e) && doIso(e) >= INICIO && doIso(e) <= FIM) entrada = e;
+    if (entrada && s && /^\d{4}-\d{2}-\d{2}$/.test(s) && s > entrada && doIso(s) <= FIM) saida = s;
+    var a = $('[name="adultos"]'), c = $('[name="criancas"]'), ap = $('[name="apartamentos"]');
+    if (q.get('adultos') && a) a.value = q.get('adultos');
+    if (q.get('criancas') && c) c.value = q.get('criancas');
+    if (q.get('apartamentos') && ap) ap.value = q.get('apartamentos');
+    if (entrada) {
+      var m = doIso(entrada);
+      mesesTemporada.forEach(function (mm, i) {
+        if (mm.getFullYear() === m.getFullYear() && mm.getMonth() === m.getMonth()) paginaMes = i;
+      });
+    }
+  })();
+
+  $$('[name="adultos"],[name="criancas"],[name="apartamentos"]').forEach(function (s) {
+    s.addEventListener('change', atualizar);
+  });
+  $('[data-limpar]').addEventListener('click', function () {
+    entrada = saida = null; desenhar(); atualizar();
+  });
+
+  // quando os preços chegam do Wix, recalcula
+  document.addEventListener('precos:atualizados', atualizar);
+
+  desenhar();
+  atualizar();
+})();

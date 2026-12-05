@@ -129,6 +129,51 @@ Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
 6. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps registra
    "R. Edith Lurdes, 288". O site usa a grafia do cartão — vale conferir qual é a oficial.
 
+## Preços
+
+Os valores ficam na página `reservas.html`, cada um dentro de um
+`<span data-preco="...">`:
+
+| Marcação | O que é |
+|---|---|
+| `diaria-2` | diária do apartamento com até 2 pessoas |
+| `diaria-3` … `diaria-6` | diária com 3, 4, 5 e 6 pessoas |
+| `taxa` | taxa de reserva, cobrada uma vez por reserva |
+
+Há **duas formas** de mudar esses valores:
+
+**1. Direto no HTML.** Abrir `reservas.html`, achar a tabela de diárias e trocar
+o número dentro do span. É o jeito mais simples e não depende de nada.
+
+**2. Pelo CMS do Wix.** `assets/js/precos.js` lê uma coleção do Wix e preenche os
+spans sozinho quando a página carrega, usando o SDK importado direto da CDN (sem
+build). Para ligar:
+
+1. No CMS do Wix, criar a coleção `Precos` com dois campos de texto, `chave` e
+   `valor`. Uma linha por preço — `chave` igual à marcação da tabela acima
+   (`diaria-2`, `taxa`...), `valor` com o número (`320,00`).
+   Nas permissões da coleção, deixar a **leitura** como "Qualquer um".
+2. Em Configurações › Headless, criar um projeto OAuth e copiar o **Client ID**.
+3. Colar o Client ID na constante `CLIENT_ID`, no topo de `assets/js/precos.js`.
+
+A partir daí, mudar o preço no Wix muda o preço no site. Se o Wix não responder,
+ou se o Client ID estiver vazio, o site continua usando os valores escritos no
+HTML — nunca fica sem preço na tela.
+
+> Enquanto os valores estiverem como `—`, a página mostra "Sob consulta" e o
+> botão vira "Consultar valores no WhatsApp". Assim que os números entrarem, o
+> cálculo liga sozinho.
+
+### Como o valor é calculado
+
+    total = diária (conforme o nº de hóspedes) × noites × apartamentos + taxa
+
+## Cache dos arquivos
+
+Os links do CSS e dos JS nas páginas levam `?v=` com a data da última alteração.
+Ao mexer no `style.css` ou num `.js`, trocar esse número em todas as páginas faz
+o navegador buscar a versão nova em vez da guardada em cache.
+
 ## Publicação
 
 O site está no ar em **https://mangacomsal16.github.io/center-hotel/**,

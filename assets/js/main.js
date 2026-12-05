@@ -129,14 +129,20 @@
     caixaPrevia.textContent = msgContato(formContato);
   }
 
-  /* ---------- Barra de reservas ---------- */
-  $$('[data-reserva]').forEach(function (form) {
-    prepararForm(form);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      abrirZap(msgReserva(form));
-    });
-  });
+  /* ---------- Barra de reservas: leva as escolhas para a página de reservas ---------- */
+  function linkReservas(form) {
+    var q = new URLSearchParams();
+    var ent = $('[name="entrada"]', form), sai = $('[name="saida"]', form);
+    var a = $('[name="adultos"]', form), c = $('[name="criancas"]', form);
+    if (ent && ent.value) q.set('entrada', ent.value);
+    if (sai && sai.value) q.set('saida', sai.value);
+    if (a) q.set('adultos', a.value);
+    if (c) q.set('criancas', c.value);
+    return 'reservas.html?' + q.toString();
+  }
+  // o formulario navega sozinho (action="reservas.html" method="get"),
+  // entao funciona mesmo se o JS falhar; aqui so preparamos datas e hospedes
+  $$('[data-reserva]').forEach(prepararForm);
 
   /* ---------- Formulário de contato ---------- */
   if (formContato) {
@@ -206,11 +212,11 @@
   var botaoFixo = $('.reserva-fixa .btn');
   if (botaoFixo && caixa) {
     var formPrincipal = $('[data-reserva]', caixa);
-    botaoFixo.addEventListener('click', function (e) {
-      if (!formPrincipal) return;
-      e.preventDefault();
-      abrirZap(msgReserva(formPrincipal));
-    });
+    var sincronizar = function () { botaoFixo.href = linkReservas(formPrincipal); };
+    if (formPrincipal) {
+      sincronizar();
+      formPrincipal.addEventListener('change', sincronizar);
+    }
   }
 
   /* ---------- Carrossel ---------- */
