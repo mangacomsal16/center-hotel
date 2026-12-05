@@ -118,7 +118,6 @@
   function moeda(v) {
     return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
   }
-  function diaria(pessoas) { return preco('diaria-' + Math.min(MAX_HOSPEDES, Math.max(2, pessoas))); }
 
   /* ---------- Hóspedes ---------- */
   function limitar() {
@@ -176,47 +175,86 @@
   }
 
   /* ---------- Resumo ---------- */
+  var ROTULO_APTO = { standard: 'Standard', superior: 'Superior' };
+  var ROTULO_REGIME = { cafe: 'café da manhã', meia: 'meia pensão', pensao: 'pensão completa' };
+
+  function linhaResumo(rotulo, valor) {
+    var d = document.createElement('div');
+    d.className = 'resumo-linha';
+    var a = document.createElement('span'); a.textContent = rotulo;
+    var b = document.createElement('span'); b.textContent = valor;
+    d.appendChild(a); d.appendChild(b);
+    return d;
+  }
+
   function atualizar() {
     var g = limitar();
     var idades = montarIdades();
     var aptos = parseInt(($('[name="apartamentos"]') || {}).value, 10) || 1;
-    var n = (entrada && saida) ? noites(entrada, saida) : 0;
+    var apto = ($('[name="apto"]') || {}).value || 'standard';
+    var regime = ($('[name="regime"]') || {}).value || 'cafe';
     var pessoas = g.a + g.c;
-    var tarifa = diaria(pessoas), taxa = preco('taxa');
-    var hospedagem = tarifa * n * aptos;
-    var total = hospedagem + (n ? taxa : 0);
-    var temPreco = tarifa > 0;
+    var taxa = preco('taxa');
+
+    var conta = window.Tarifario
+      ? window.Tarifario.calcular(entrada, saida, apto, regime, pessoas, aptos)
+      : { noites: 0, blocos: [], total: 0, completo: false, semTarifa: [] };
+    var n = conta.noites;
+    var total = conta.total + (conta.completo ? taxa : 0);
 
     $('[data-res="periodo"]').textContent = (entrada && saida)
       ? br(entrada) + ' a ' + br(saida)
       : (entrada ? br(entrada) + ' — escolha a saída' : 'Escolha as datas');
     $('[data-res="noites"]').textContent = n ? n + (n === 1 ? ' noite' : ' noites') : '—';
     $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c, idades);
-    $('[data-res="apartamentos"]').textContent = aptos + (aptos === 1 ? ' apartamento' : ' apartamentos');
-    $('[data-res="diaria"]').textContent = temPreco ? moeda(tarifa) : 'sob consulta';
-    $('[data-res="hospedagem"]').textContent = (temPreco && n) ? moeda(hospedagem) : '—';
-    $('[data-res="taxa"]').textContent = (taxa > 0 && n) ? moeda(taxa) : (taxa > 0 ? moeda(taxa) : 'sob consulta');
-    $('[data-res="total"]').textContent = (temPreco && n) ? moeda(total) : 'Sob consulta';
+    $('[data-res="apartamentos"]').textContent =
+      aptos + (aptos === 1 ? ' apartamento ' : ' apartamentos ') + ROTULO_APTO[apto] +
+      ', ' + ROTULO_REGIME[regime];
+
+    /* uma linha por temporada que a estadia atravessa */
+    var caixa = $('[data-res="blocos"]');
+    caixa.innerHTML = '';
+    conta.blocos.forEach(function (b) {
+      caixa.appendChild(linhaResumo(
+        b.nome + ' · ' + b.noites + (b.noites === 1 ? ' noite' : ' noites'),
+        moeda(b.valor * aptos)
+      ));
+    });
+
+    var linhaTaxa = $('[data-res="linha-taxa"]');
+    linhaTaxa.hidden = !(taxa > 0 && conta.completo);
+    $('[data-res="taxa"]').textContent = moeda(taxa);
+    $('[data-res="total"]').textContent = conta.completo ? moeda(total) : 'Sob consulta';
 
     var aviso = $('[data-res="aviso"]');
-    if (!temPreco) aviso.textContent = 'Os valores da temporada ainda não estão publicados. Envie as datas e a recepção responde com o orçamento.';
-    else if (!n) aviso.textContent = 'Escolha a chegada e a saída no calendário para ver o total.';
-    else aviso.textContent = 'Valor para ' + n + (n === 1 ? ' noite' : ' noites') + ', já com a taxa de reserva. A confirmação é feita pela recepção.';
+    if (!n) aviso.textContent = 'Escolha a chegada e a saída no calendário para ver o valor.';
+    else if (conta.semTarifa.length) aviso.textContent =
+      'Para ' + ROTULO_REGIME[regime] + ' em ' + conta.semTarifa.join(' e ') +
+      ' não há tarifa publicada. Envie as datas e a recepção responde com o valor.';
+    else if (!conta.completo) aviso.textContent =
+      'Os valores da temporada ainda não estão publicados. Envie as datas e a recepção responde com o orçamento.';
+    else aviso.textContent = 'Valor para ' + n + (n === 1 ? ' noite' : ' noites') +
+      (aptos > 1 ? ' em ' + aptos + ' apartamentos' : '') +
+      (taxa > 0 ? ', já com a taxa de reserva' : '') + '. A confirmação é feita pela recepção.';
 
     var btn = $('[data-res="enviar"]');
-    btn.textContent = (temPreco && n) ? 'Reservar pelo WhatsApp' : 'Consultar valores no WhatsApp';
+    btn.textContent = conta.completo ? 'Reservar pelo WhatsApp' : 'Consultar valores no WhatsApp';
     btn.onclick = function () {
       var L = ['Olá! Vim pelo site do Center Hotel e gostaria de reservar.', ''];
       L.push('• Chegada: ' + br(entrada));
       L.push('• Saída: ' + br(saida));
       if (n) L.push('• Noites: ' + n);
       L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades));
-      L.push('• Apartamentos: ' + aptos);
-      if (temPreco && n) {
+      L.push('• Apartamentos: ' + aptos + ' ' + ROTULO_APTO[apto] + ', ' + ROTULO_REGIME[regime]);
+      if (conta.completo) {
         L.push('');
-        L.push('Valor estimado pelo site: ' + moeda(total) + ' (diária ' + moeda(tarifa) +
-               ' × ' + n + (n === 1 ? ' noite' : ' noites') + (aptos > 1 ? ' × ' + aptos + ' apartamentos' : '') +
-               (taxa > 0 ? ' + taxa ' + moeda(taxa) : '') + ')');
+        conta.blocos.forEach(function (b) {
+          L.push('• ' + b.nome + ': ' + b.noites + (b.noites === 1 ? ' noite' : ' noites') +
+                 ' — ' + moeda(b.valor * aptos));
+        });
+        if (taxa > 0) L.push('• Taxa de reserva: ' + moeda(taxa));
+        L.push('');
+        L.push('Valor estimado pelo site: ' + moeda(total));
         L.push('Podem confirmar, por favor?');
       } else {
         L.push('');
@@ -244,7 +282,7 @@
     }
   })();
 
-  $$('[name="adultos"],[name="criancas"],[name="apartamentos"]').forEach(function (s) {
+  $$('[name="adultos"],[name="criancas"],[name="apartamentos"],[name="apto"],[name="regime"]').forEach(function (s) {
     s.addEventListener('change', atualizar);
   });
   $('[data-limpar]').addEventListener('click', function () {

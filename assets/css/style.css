@@ -628,3 +628,22 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   font-family:inherit; font-size:.9rem; background:#fff; color:var(--tinta);
 }
 [hidden]{ display:none !important; }
+
+/* ---------- 22. Tarifário completo (bloco editável) ---------- */
+.tarifario{ margin-top:clamp(40px,5vw,68px); border-top:1px solid var(--linha); }
+.tarifario summary{
+  cursor:pointer; padding:22px 0; list-style:none; display:flex; align-items:center; gap:12px;
+  font-size:1.02rem; color:var(--tinta);
+}
+.tarifario summary::-webkit-details-marker{ display:none; }
+.tarifario summary::before{
+  content:"+"; display:grid; place-items:center; width:26px; height:26px; flex:0 0 auto;
+  border:1px solid var(--linha); border-radius:50%; font-size:1rem; color:var(--azul);
+}
+.tarifario[open] summary::before{ content:"–"; }
+.tarifario summary:hover{ color:var(--azul); }
+.tarifario-corpo{ padding-bottom:36px; overflow-x:auto; }
+.tarifario-corpo h4{ font-weight:500; }
+.tarifario-corpo .tabela-precos{ min-width:560px; }
+.tarifario-corpo .tabela-precos td:not(:first-child),
+.tarifario-corpo .tabela-precos th:not(:first-child){ text-align:right; }

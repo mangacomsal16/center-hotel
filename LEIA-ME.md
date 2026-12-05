@@ -131,27 +131,35 @@ Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
 
 ## Preços
 
-Os valores ficam na página `reservas.html`, cada um dentro de um
-`<span data-preco="...">`:
+Os valores ficam na página `reservas.html`, no bloco **"Tabela completa de
+diárias 2026/27"**, cada um dentro de um `<span data-preco="...">`. São as cinco
+tabelas do tarifário impresso, transcritas como estão.
 
-| Marcação | O que é |
+A chave de cada valor é `temporada-apartamento-regime-pessoas`:
+
+| Parte | Valores |
 |---|---|
-| `diaria-2` | diária do apartamento com até 2 pessoas |
-| `diaria-3` … `diaria-6` | diária com 3, 4, 5 e 6 pessoas |
-| `taxa` | taxa de reserva, cobrada uma vez por reserva |
+| temporada | `baixa`, `alta`, `reveillon`, `carnaval`, `planeta` |
+| apartamento | `standard`, `superior` |
+| regime | `cafe`, `meia`, `pensao` |
+| pessoas | `1` a `5` |
+
+Exemplo: `alta-superior-pensao-3` é a diária de alta temporada, apartamento
+superior, pensão completa, três pessoas no quarto. Mais a chave solta `taxa`,
+para a taxa de reserva — em `0,00` ela não aparece no resumo.
 
 Há **duas formas** de mudar esses valores:
 
-**1. Direto no HTML.** Abrir `reservas.html`, achar a tabela de diárias e trocar
-o número dentro do span. É o jeito mais simples e não depende de nada.
+**1. Direto no HTML.** Abrir `reservas.html`, achar a tabela e trocar o número
+dentro do span. É o jeito mais simples e não depende de nada.
 
 **2. Pelo CMS do Wix.** `assets/js/precos.js` lê uma coleção do Wix e preenche os
 spans sozinho quando a página carrega, usando o SDK importado direto da CDN (sem
 build). Para ligar:
 
 1. No CMS do Wix, criar a coleção `Precos` com dois campos de texto, `chave` e
-   `valor`. Uma linha por preço — `chave` igual à marcação da tabela acima
-   (`diaria-2`, `taxa`...), `valor` com o número (`320,00`).
+   `valor`. Uma linha por preço — `chave` igual à chave acima
+   (`alta-superior-pensao-3`, `taxa`...), `valor` com o número (`800,00`).
    Nas permissões da coleção, deixar a **leitura** como "Qualquer um".
 2. Em Configurações › Headless, criar um projeto OAuth e copiar o **Client ID**.
 3. Colar o Client ID na constante `CLIENT_ID`, no topo de `assets/js/precos.js`.
@@ -160,13 +168,46 @@ A partir daí, mudar o preço no Wix muda o preço no site. Se o Wix não respon
 ou se o Client ID estiver vazio, o site continua usando os valores escritos no
 HTML — nunca fica sem preço na tela.
 
-> Enquanto os valores estiverem como `—`, a página mostra "Sob consulta" e o
-> botão vira "Consultar valores no WhatsApp". Assim que os números entrarem, o
-> cálculo liga sozinho.
+## Como o valor é calculado
 
-### Como o valor é calculado
+`assets/js/tarifario.js` faz a conta **noite a noite**: olha em que temporada
+cada noite cai e cobra a diária daquela temporada. Isso resolve sozinho as
+estadias que atravessam datas especiais.
 
-    total = diária (conforme o nº de hóspedes) × noites × apartamentos + taxa
+As regras vieram do "LEMBRETE" do tarifário e foram conferidas contra as 400
+células das tabelas impressas, sem nenhuma divergência:
+
+- **Réveillon** cobra 1 noite na tarifa própria; as demais entram pela alta.
+- **Carnaval** cobra 3 noites na tarifa própria; as demais entram pela alta.
+- **Planeta** é um pacote de 2 diárias (o valor da tabela já é das duas noites).
+- **Mais de 5 diárias** segue multiplicando, que é o que a conta noite a noite faz.
+- **Apartamento sêxtuplo**: valor de 5 pessoas ÷ 5 × 6.
+- **Réveillon com 1 pessoa** paga como 2. Isso não está escrito no tarifário, mas
+  a linha de 1 pessoa é idêntica à de 2 em todas as colunas — saiu dos números.
+
+`ferramentas/tarifas.py` guarda os 100 valores e roda essa conferência. Se o
+tarifário mudar, é só atualizar os números lá e rodar
+`python ferramentas/tarifas.py` para conferir o modelo de novo.
+
+### Datas das temporadas — CONFERIR
+
+As tabelas trazem os valores mas **não trazem as datas**. O calendário fica no
+topo de `assets/js/tarifario.js` e hoje está com uma **estimativa**:
+
+| Temporada | Noites | Situação |
+|---|---|---|
+| Réveillon | 31/12/2026 | estimado |
+| Planeta | 29 e 30/01/2027 | estimado |
+| Carnaval | 06 a 08/02/2027 | estimado |
+| Alta | 19/12/2026 a 28/02/2027 | estimado |
+| Baixa | todo o resto | — |
+
+**Confirme essas datas com o hotel antes de divulgar o site**, senão o cálculo
+mostra a tarifa de outra temporada.
+
+Outro ponto em aberto: a tabela do Planeta só tem café da manhã e meia pensão.
+Se alguém escolher pensão completa nesse período, o site mostra "Sob consulta" e
+manda falar com a recepção.
 
 ## Cache dos arquivos
 

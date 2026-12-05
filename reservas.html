@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612051317">
+<link rel="stylesheet" href="assets/css/style.css?v=202612051828">
 <noscript><style>.rev{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -130,6 +130,23 @@
             <label style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:8px">Idade das crianças</label>
             <div class="idades"></div>
           </div>
+          <div class="dupla" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label for="apto" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Apartamento</label>
+              <select id="apto" name="apto" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
+                <option value="standard" selected>Standard</option>
+                <option value="superior">Superior</option>
+              </select>
+            </div>
+            <div>
+              <label for="regime" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Regime</label>
+              <select id="regime" name="regime" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
+                <option value="cafe" selected>Café da manhã</option>
+                <option value="meia">Meia pensão</option>
+                <option value="pensao">Pensão completa</option>
+              </select>
+            </div>
+          </div>
           <div>
             <label for="apartamentos" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Apartamentos</label>
             <select id="apartamentos" name="apartamentos" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
@@ -146,9 +163,8 @@
         <div class="resumo-linha"><span>Noites</span><span data-res="noites">—</span></div>
         <div class="resumo-linha"><span>Hóspedes</span><span data-res="hospedes">2 adultos</span></div>
         <div class="resumo-linha"><span>Apartamentos</span><span data-res="apartamentos">1 apartamento</span></div>
-        <div class="resumo-linha"><span>Diária</span><span data-res="diaria">sob consulta</span></div>
-        <div class="resumo-linha"><span>Hospedagem</span><span data-res="hospedagem">—</span></div>
-        <div class="resumo-linha"><span>Taxa de reserva</span><span data-res="taxa">sob consulta</span></div>
+        <div data-res="blocos"></div>
+        <div class="resumo-linha" data-res="linha-taxa" hidden><span>Taxa de reserva</span><span data-res="taxa">—</span></div>
         <div class="resumo-total"><span>Total</span><b data-res="total">Sob consulta</b></div>
 
         <button class="btn btn--bloco" type="button" data-res="enviar">Consultar valores no WhatsApp</button>
@@ -163,27 +179,17 @@
   <div class="wrap">
     <div class="duas">
       <div class="rev">
-        <h2>Diárias da temporada</h2>
-        <p class="chamada">O valor é por apartamento, por noite, e muda conforme o número de hóspedes. A taxa de reserva entra uma vez só, por reserva.</p>
-
-        <!-- ===================================================================
-             PREÇOS
-             Cada valor abaixo fica num <span data-preco="...">. Para mudar,
-             basta trocar o número aqui — ou preencher o Client ID em
-             assets/js/precos.js?v=202612051317 e passar a editar pela coleção do Wix.
-             =================================================================== -->
-        <table class="tabela-precos" style="margin-top:30px">
-          <thead><tr><th>Hóspedes no apartamento</th><th>Diária</th></tr></thead>
-          <tbody>
-            <tr><td>Até 2 pessoas</td><td>R$ <span data-preco="diaria-2">—</span></td></tr>
-            <tr><td>3 pessoas</td><td>R$ <span data-preco="diaria-3">—</span></td></tr>
-            <tr><td>4 pessoas</td><td>R$ <span data-preco="diaria-4">—</span></td></tr>
-            <tr><td>5 pessoas</td><td>R$ <span data-preco="diaria-5">—</span></td></tr>
-            <tr><td>6 pessoas</td><td>R$ <span data-preco="diaria-6">—</span></td></tr>
-            <tr><td>Taxa de reserva</td><td>R$ <span data-preco="taxa">—</span></td></tr>
-          </tbody>
-        </table>
-        <p class="mini" style="margin-top:16px">Valores da temporada a confirmar com a recepção.</p>
+        <h2>Como o valor é calculado</h2>
+        <p class="chamada">A diária é por apartamento e muda conforme a temporada, o tipo de apartamento, o regime de refeições e quantas pessoas ficam no quarto.</p>
+        <ul class="card-itens" style="margin-top:22px">
+          <li>Noite a noite, cada uma na sua temporada</li>
+          <li>Réveillon: 1 noite na tarifa própria</li>
+          <li>Carnaval: 3 noites na tarifa própria</li>
+          <li>Planeta: pacote de 2 diárias</li>
+          <li>Demais noites pela alta temporada</li>
+          <li>6 pessoas: valor de 5 ÷ 5 × 6</li>
+        </ul>
+        <p class="mini" style="margin-top:18px">Quem chega antes e sai depois de uma data especial paga só as noites dessa temporada — o resto entra como alta. O site faz essa conta sozinho.</p>
       </div>
 
       <div class="rev">
@@ -195,7 +201,7 @@
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4M17 11.5a3 3 0 1 0-1.8-5.4M18 20c0-2.2-.8-3.8-2.2-4.7"/></svg>
-            <div><b>Hóspedes</b>Cada apartamento acomoda no máximo 6 pessoas. Para grupos maiores, escolha mais apartamentos.</div>
+            <div><b>Hóspedes</b>Cada apartamento acomoda no máximo 6 pessoas. Para grupos maiores, escolha mais apartamentos. No réveillon, a diária mínima é de 2 pessoas.</div>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2Z"/></svg>
@@ -209,6 +215,81 @@
         </ul>
       </div>
     </div>
+
+    <!-- ===================================================================
+         TARIFÁRIO 2026/27 — ESTA É A TABELA PARA EDITAR
+         Cada valor fica num <span data-preco="temporada-apto-regime-pessoas">.
+         Para mudar um preço, basta trocar o número aqui.
+         Para passar a editar pelo Wix, preencha o CLIENT_ID em
+         assets/js/precos.js?v=202612051828: os mesmos nomes de chave valem lá.
+         As datas de cada temporada ficam em assets/js/tarifario.js.
+         =================================================================== -->
+    <details class="tarifario rev">
+      <summary>Tabela completa de diárias 2026/27</summary>
+      <div class="tarifario-corpo">
+        <p class="mini">Valores por apartamento. Nas temporadas de réveillon e carnaval, as noites além das próprias entram pela alta temporada.</p>
+        <h4 style="margin:30px 0 10px">Baixa temporada <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <table class="tabela-precos">
+          <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
+          <tbody>
+            <tr><td>1 pessoa</td><td>R$ <span data-preco="baixa-standard-cafe-1">155,00</span></td><td>R$ <span data-preco="baixa-standard-pensao-1">240,00</span></td><td>R$ <span data-preco="baixa-superior-cafe-1">205,00</span></td><td>R$ <span data-preco="baixa-superior-pensao-1">290,00</span></td></tr>
+            <tr><td>2 pessoas</td><td>R$ <span data-preco="baixa-standard-cafe-2">230,00</span></td><td>R$ <span data-preco="baixa-standard-pensao-2">400,00</span></td><td>R$ <span data-preco="baixa-superior-cafe-2">280,00</span></td><td>R$ <span data-preco="baixa-superior-pensao-2">450,00</span></td></tr>
+            <tr><td>3 pessoas</td><td>R$ <span data-preco="baixa-standard-cafe-3">345,00</span></td><td>R$ <span data-preco="baixa-standard-pensao-3">600,00</span></td><td>R$ <span data-preco="baixa-superior-cafe-3">400,00</span></td><td>R$ <span data-preco="baixa-superior-pensao-3">650,00</span></td></tr>
+            <tr><td>4 pessoas</td><td>R$ <span data-preco="baixa-standard-cafe-4">455,00</span></td><td>R$ <span data-preco="baixa-standard-pensao-4">795,00</span></td><td>R$ <span data-preco="baixa-superior-cafe-4">510,00</span></td><td>R$ <span data-preco="baixa-superior-pensao-4">850,00</span></td></tr>
+            <tr><td>5 pessoas</td><td>R$ <span data-preco="baixa-standard-cafe-5">560,00</span></td><td>R$ <span data-preco="baixa-standard-pensao-5">985,00</span></td><td>R$ <span data-preco="baixa-superior-cafe-5">615,00</span></td><td>R$ <span data-preco="baixa-superior-pensao-5">1.040,00</span></td></tr>
+          </tbody>
+        </table>
+        <h4 style="margin:30px 0 10px">Alta temporada <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <table class="tabela-precos">
+          <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
+          <tbody>
+            <tr><td>1 pessoa</td><td>R$ <span data-preco="alta-standard-cafe-1">310,00</span></td><td>R$ <span data-preco="alta-standard-pensao-1">395,00</span></td><td>R$ <span data-preco="alta-superior-cafe-1">330,00</span></td><td>R$ <span data-preco="alta-superior-pensao-1">450,00</span></td></tr>
+            <tr><td>2 pessoas</td><td>R$ <span data-preco="alta-standard-cafe-2">365,00</span></td><td>R$ <span data-preco="alta-standard-pensao-2">535,00</span></td><td>R$ <span data-preco="alta-superior-cafe-2">420,00</span></td><td>R$ <span data-preco="alta-superior-pensao-2">590,00</span></td></tr>
+            <tr><td>3 pessoas</td><td>R$ <span data-preco="alta-standard-cafe-3">495,00</span></td><td>R$ <span data-preco="alta-standard-pensao-3">750,00</span></td><td>R$ <span data-preco="alta-superior-cafe-3">545,00</span></td><td>R$ <span data-preco="alta-superior-pensao-3">800,00</span></td></tr>
+            <tr><td>4 pessoas</td><td>R$ <span data-preco="alta-standard-cafe-4">615,00</span></td><td>R$ <span data-preco="alta-standard-pensao-4">955,00</span></td><td>R$ <span data-preco="alta-superior-cafe-4">670,00</span></td><td>R$ <span data-preco="alta-superior-pensao-4">1.010,00</span></td></tr>
+            <tr><td>5 pessoas</td><td>R$ <span data-preco="alta-standard-cafe-5">740,00</span></td><td>R$ <span data-preco="alta-standard-pensao-5">1.165,00</span></td><td>R$ <span data-preco="alta-superior-cafe-5">795,00</span></td><td>R$ <span data-preco="alta-superior-pensao-5">1.220,00</span></td></tr>
+          </tbody>
+        </table>
+        <h4 style="margin:30px 0 10px">Réveillon <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <table class="tabela-precos">
+          <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
+          <tbody>
+            <tr><td>1 pessoa</td><td>R$ <span data-preco="reveillon-standard-cafe-1">805,00</span></td><td>R$ <span data-preco="reveillon-standard-pensao-1">1.180,00</span></td><td>R$ <span data-preco="reveillon-superior-cafe-1">925,00</span></td><td>R$ <span data-preco="reveillon-superior-pensao-1">1.300,00</span></td></tr>
+            <tr><td>2 pessoas</td><td>R$ <span data-preco="reveillon-standard-cafe-2">805,00</span></td><td>R$ <span data-preco="reveillon-standard-pensao-2">1.180,00</span></td><td>R$ <span data-preco="reveillon-superior-cafe-2">925,00</span></td><td>R$ <span data-preco="reveillon-superior-pensao-2">1.300,00</span></td></tr>
+            <tr><td>3 pessoas</td><td>R$ <span data-preco="reveillon-standard-cafe-3">1.080,00</span></td><td>R$ <span data-preco="reveillon-standard-pensao-3">1.650,00</span></td><td>R$ <span data-preco="reveillon-superior-cafe-3">1.200,00</span></td><td>R$ <span data-preco="reveillon-superior-pensao-3">1.760,00</span></td></tr>
+            <tr><td>4 pessoas</td><td>R$ <span data-preco="reveillon-standard-cafe-4">1.355,00</span></td><td>R$ <span data-preco="reveillon-standard-pensao-4">2.100,00</span></td><td>R$ <span data-preco="reveillon-superior-cafe-4">1.475,00</span></td><td>R$ <span data-preco="reveillon-superior-pensao-4">2.225,00</span></td></tr>
+            <tr><td>5 pessoas</td><td>R$ <span data-preco="reveillon-standard-cafe-5">1.630,00</span></td><td>R$ <span data-preco="reveillon-standard-pensao-5">2.565,00</span></td><td>R$ <span data-preco="reveillon-superior-cafe-5">1.750,00</span></td><td>R$ <span data-preco="reveillon-superior-pensao-5">2.685,00</span></td></tr>
+          </tbody>
+        </table>
+        <h4 style="margin:30px 0 10px">Carnaval <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <table class="tabela-precos">
+          <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
+          <tbody>
+            <tr><td>1 pessoa</td><td>R$ <span data-preco="carnaval-standard-cafe-1">410,00</span></td><td>R$ <span data-preco="carnaval-standard-pensao-1">590,00</span></td><td>R$ <span data-preco="carnaval-superior-cafe-1">460,00</span></td><td>R$ <span data-preco="carnaval-superior-pensao-1">640,00</span></td></tr>
+            <tr><td>2 pessoas</td><td>R$ <span data-preco="carnaval-standard-cafe-2">460,00</span></td><td>R$ <span data-preco="carnaval-standard-pensao-2">665,00</span></td><td>R$ <span data-preco="carnaval-superior-cafe-2">525,00</span></td><td>R$ <span data-preco="carnaval-superior-pensao-2">735,00</span></td></tr>
+            <tr><td>3 pessoas</td><td>R$ <span data-preco="carnaval-standard-cafe-3">615,00</span></td><td>R$ <span data-preco="carnaval-standard-pensao-3">935,00</span></td><td>R$ <span data-preco="carnaval-superior-cafe-3">680,00</span></td><td>R$ <span data-preco="carnaval-superior-pensao-3">995,00</span></td></tr>
+            <tr><td>4 pessoas</td><td>R$ <span data-preco="carnaval-standard-cafe-4">770,00</span></td><td>R$ <span data-preco="carnaval-standard-pensao-4">1.195,00</span></td><td>R$ <span data-preco="carnaval-superior-cafe-4">835,00</span></td><td>R$ <span data-preco="carnaval-superior-pensao-4">1.260,00</span></td></tr>
+            <tr><td>5 pessoas</td><td>R$ <span data-preco="carnaval-standard-cafe-5">930,00</span></td><td>R$ <span data-preco="carnaval-standard-pensao-5">1.460,00</span></td><td>R$ <span data-preco="carnaval-superior-cafe-5">995,00</span></td><td>R$ <span data-preco="carnaval-superior-pensao-5">1.530,00</span></td></tr>
+          </tbody>
+        </table>
+        <h4 style="margin:30px 0 10px">Planeta (pacote de 2 diárias) <span class="mini" style="font-weight:400">— valor do pacote de 2 diárias</span></h4>
+        <table class="tabela-precos">
+          <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard meia pensão</th><th>Superior café da manhã</th><th>Superior meia pensão</th></tr></thead>
+          <tbody>
+            <tr><td>1 pessoa</td><td>R$ <span data-preco="planeta-standard-cafe-1">745,00</span></td><td>R$ <span data-preco="planeta-standard-meia-1">960,00</span></td><td>R$ <span data-preco="planeta-superior-cafe-1">790,00</span></td><td>R$ <span data-preco="planeta-superior-meia-1">1.080,00</span></td></tr>
+            <tr><td>2 pessoas</td><td>R$ <span data-preco="planeta-standard-cafe-2">875,00</span></td><td>R$ <span data-preco="planeta-standard-meia-2">1.285,00</span></td><td>R$ <span data-preco="planeta-superior-cafe-2">1.010,00</span></td><td>R$ <span data-preco="planeta-superior-meia-2">1.415,00</span></td></tr>
+            <tr><td>3 pessoas</td><td>R$ <span data-preco="planeta-standard-cafe-3">1.175,00</span></td><td>R$ <span data-preco="planeta-standard-meia-3">1.800,00</span></td><td>R$ <span data-preco="planeta-superior-cafe-3">1.310,00</span></td><td>R$ <span data-preco="planeta-superior-meia-3">1.920,00</span></td></tr>
+            <tr><td>4 pessoas</td><td>R$ <span data-preco="planeta-standard-cafe-4">1.475,00</span></td><td>R$ <span data-preco="planeta-standard-meia-4">2.295,00</span></td><td>R$ <span data-preco="planeta-superior-cafe-4">1.610,00</span></td><td>R$ <span data-preco="planeta-superior-meia-4">2.425,00</span></td></tr>
+            <tr><td>5 pessoas</td><td>R$ <span data-preco="planeta-standard-cafe-5">1.775,00</span></td><td>R$ <span data-preco="planeta-standard-meia-5">2.795,00</span></td><td>R$ <span data-preco="planeta-superior-cafe-5">1.910,00</span></td><td>R$ <span data-preco="planeta-superior-meia-5">2.930,00</span></td></tr>
+          </tbody>
+        </table>
+        <h4 style="margin:30px 0 10px">Taxa de reserva</h4>
+        <table class="tabela-precos">
+          <tbody><tr><td>Cobrada uma vez por reserva</td><td>R$ <span data-preco="taxa">0,00</span></td></tr></tbody>
+        </table>
+        <p class="mini" style="margin-top:14px">Deixe em 0,00 para não aparecer no resumo.</p>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -263,8 +344,9 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.9-1.6-.9-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=202612051317" defer></script>
-<script src="assets/js/reservas.js?v=202612051317" defer></script>
-<script type="module" src="assets/js/precos.js?v=202612051317"></script>
+<script src="assets/js/main.js?v=202612051828" defer></script>
+<script src="assets/js/tarifario.js" defer></script>
+<script src="assets/js/reservas.js?v=202612051828" defer></script>
+<script type="module" src="assets/js/precos.js?v=202612051828"></script>
 </body>
 </html>
