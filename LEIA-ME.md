@@ -170,18 +170,22 @@ HTML — nunca fica sem preço na tela.
 
 ## Como o valor é calculado
 
-`assets/js/tarifario.js` faz a conta **noite a noite**: olha em que temporada
-cada noite cai e cobra a diária daquela temporada. Isso resolve sozinho as
-estadias que atravessam datas especiais.
+`assets/js/tarifario.js` faz a conta de dois jeitos. Em baixa e alta temporada
+é **noite a noite**: olha em que temporada cada noite cai e cobra a diária
+daquela temporada. Se a estadia pernoita numa **data especial** (réveillon,
+carnaval ou Planeta), a estadia inteira passa a ser cobrada pela tabela daquela
+data, que cobre um número de noites; o que passar disso entra na alta temporada.
 
-As regras vieram do "LEMBRETE" do tarifário e foram conferidas contra as 400
-células das tabelas impressas, sem nenhuma divergência:
+As regras vieram do "LEMBRETE" do tarifário e das datas passadas pelo hotel, e
+foram conferidas contra as 400 células das tabelas impressas, sem nenhuma
+divergência:
 
-- **Réveillon manda na estadia inteira.** Quem pernoita na virada paga todas as
-  diárias pela tabela de réveillon, até cinco. Da sexta em diante entra a alta
-  temporada.
+- **Réveillon manda na estadia inteira.** O valor da tabela cobre 1 diária — a da
+  virada; as outras noites entram pela alta temporada. A reserva tem **mínimo de
+  3 diárias**: quem pedir 1 ou 2 noites paga 3.
 - **Carnaval** cobra 3 noites na tarifa própria; as demais entram pela alta.
-- **Planeta** é um pacote de 2 diárias (o valor da tabela já é das duas noites).
+- **Planeta Atlântida** é um pacote fechado de 2 diárias (o valor da tabela já é
+  das duas noites), com mínimo de 2.
 - **Apartamento sêxtuplo**: valor de 5 pessoas ÷ 5 × 6.
 - **Réveillon com 1 pessoa** paga como 2. Isso não está escrito no tarifário, mas
   a linha de 1 pessoa é idêntica à de 2 em todas as colunas — saiu dos números.
@@ -189,25 +193,41 @@ células das tabelas impressas, sem nenhuma divergência:
   que continua em 6 pessoas, mas ficam fora da diária. De 5 anos em diante,
   contam como pessoa. O limite fica em `IDADE_QUE_PAGA`, em `tarifario.js`.
 
+Quanto cada data especial cobre e qual é o mínimo dela fica em `PACOTES`, no topo
+de `tarifario.js`:
+
+```js
+var PACOTES = {
+  reveillon: { cobre: 1, minimo: 3, bloco: false },
+  carnaval:  { cobre: 3, minimo: 1, bloco: false },
+  planeta:   { cobre: 2, minimo: 2, bloco: true  },
+};
+```
+
+`cobre` é quantas noites saem na tarifa própria, `minimo` as diárias mínimas da
+reserva e `bloco` marca o valor que já é de pacote fechado, não de uma noite.
+
 `ferramentas/tarifas.py` guarda os 100 valores e roda essa conferência. Se o
 tarifário mudar, é só atualizar os números lá e rodar
 `python ferramentas/tarifas.py` para conferir o modelo de novo.
 
-### Datas das temporadas — CONFERIR
+### Datas das temporadas
 
-As tabelas trazem os valores mas **não trazem as datas**. O calendário fica no
-topo de `assets/js/tarifario.js` e hoje está com uma **estimativa**:
+As tabelas trazem os valores mas não trazem as datas. O calendário fica no topo
+de `assets/js/tarifario.js`, em `CALENDARIO`, e está com as datas que o hotel
+passou:
 
-| Temporada | Noites | Situação |
-|---|---|---|
-| Réveillon | 31/12/2026 | estimado |
-| Planeta | 29 e 30/01/2027 | estimado |
-| Carnaval | 06 a 08/02/2027 | estimado |
-| Alta | 19/12/2026 a 28/02/2027 | estimado |
-| Baixa | todo o resto | — |
+| Temporada | Noites |
+|---|---|
+| Réveillon | 31/12/2026 |
+| Planeta Atlântida | 30 e 31/01/2027 |
+| Carnaval | 06 a 10/02/2027 |
+| Alta | 23/12/2026 a 28/02/2027 |
+| Baixa | 30/10 a 22/12/2026 |
 
-**Confirme essas datas com o hotel antes de divulgar o site**, senão o cálculo
-mostra a tarifa de outra temporada.
+A ordem da lista importa: a primeira faixa que casar com a noite é a que vale, e
+é por isso que as datas especiais vêm antes da alta. Na virada de temporada, é
+só mudar o ano das cinco linhas.
 
 Outro ponto em aberto: **meia pensão foi removida** do site, a pedido do hotel.
 Como a tabela do Planeta só trazia café da manhã e meia pensão, esse período

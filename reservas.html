@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612051840">
+<link rel="stylesheet" href="assets/css/style.css?v=202612051901">
 <noscript><style>.rev{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -181,16 +181,24 @@
         <h2>Como o valor é calculado</h2>
         <p class="chamada">A diária é por apartamento e muda conforme a temporada, o tipo de apartamento, o regime de refeições e quantas pessoas ficam no quarto.</p>
         <ul class="card-itens" style="margin-top:22px">
-          <li>Noite a noite, cada uma na sua temporada</li>
-          
-          <li>Carnaval: 3 noites na tarifa própria</li>
-          <li>Planeta: pacote de 2 diárias</li>
-          <li>Réveillon: estadia inteira na tarifa, até 5 diárias</li>
-          <li>Menores de 5 anos não pagam</li>
-          <li>Demais noites pela alta temporada</li>
-          <li>6 pessoas: valor de 5 ÷ 5 × 6</li>
+          <li>Baixa e alta: noite a noite, cada uma na sua tarifa</li>
+          <li>Réveillon: tarifa própria em 1 diária, mínimo de 3 noites</li>
+          <li>Carnaval: tarifa própria em 3 diárias</li>
+          <li>Planeta Atlântida: pacote fechado de 2 diárias</li>
+          <li>As noites que passam disso entram pela alta temporada</li>
+          <li>Crianças com menos de 5 anos não pagam</li>
+          <li>6 pessoas no apartamento: valor de 5 ÷ 5 × 6</li>
         </ul>
-        <p class="mini" style="margin-top:18px">Quem chega antes e sai depois de uma data especial paga só as noites dessa temporada — o resto entra como alta. O site faz essa conta sozinho.</p>
+        <p class="mini" style="margin-top:18px">Quem pernoita numa data especial tem a estadia cobrada pela tabela daquela data; as noites que sobram entram como alta temporada. O site faz essa conta sozinho — escolha as datas no calendário e o valor aparece.</p>
+
+        <h3 style="margin:34px 0 0">Temporadas 2026/27</h3>
+        <ul class="card-itens" style="margin-top:16px">
+          <li><b>Baixa temporada</b> — 30 de outubro a 22 de dezembro</li>
+          <li><b>Alta temporada</b> — 23 de dezembro a 28 de fevereiro</li>
+          <li><b>Réveillon</b> — 31 de dezembro</li>
+          <li><b>Planeta Atlântida</b> — 30 e 31 de janeiro</li>
+          <li><b>Carnaval</b> — 6 a 10 de fevereiro</li>
+        </ul>
       </div>
 
       <div class="rev">
@@ -202,7 +210,7 @@
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4M17 11.5a3 3 0 1 0-1.8-5.4M18 20c0-2.2-.8-3.8-2.2-4.7"/></svg>
-            <div><b>Hóspedes</b>Cada apartamento acomoda no máximo 6 pessoas. Para grupos maiores, escolha mais apartamentos. No réveillon, a diária mínima é de 2 pessoas.</div>
+            <div><b>Hóspedes</b>Cada apartamento acomoda no máximo 6 pessoas. Para grupos maiores, escolha mais apartamentos. No réveillon, a diária mínima é de 2 pessoas e a reserva mínima é de 3 noites.</div>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2Z"/></svg>
@@ -222,14 +230,14 @@
          Cada valor fica num <span data-preco="temporada-apto-regime-pessoas">.
          Para mudar um preço, basta trocar o número aqui.
          Para passar a editar pelo Wix, preencha o CLIENT_ID em
-         assets/js/precos.js?v=202612051840: os mesmos nomes de chave valem lá.
-         As datas de cada temporada ficam em assets/js/tarifario.js?v=202612051840.
+         assets/js/precos.js?v=202612051901: os mesmos nomes de chave valem lá.
+         As datas de cada temporada ficam em assets/js/tarifario.js?v=202612051901.
          =================================================================== -->
     <details class="tarifario rev">
       <summary>Tabela completa de diárias 2026/27</summary>
       <div class="tarifario-corpo">
-        <p class="mini">Valores por apartamento. Quem pernoita no réveillon paga a estadia inteira pela tabela de réveillon, até 5 diárias; da sexta em diante entra a alta temporada. No carnaval, as noites além das três próprias entram pela alta. Crianças com menos de 5 anos não entram na conta.</p>
-        <h4 style="margin:30px 0 10px">Baixa temporada <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <p class="mini">Valores por apartamento. Quem pernoita numa data especial tem a estadia cobrada pela tabela daquela data: o réveillon cobre 1 diária e pede no mínimo 3 noites, o carnaval cobre 3 diárias e o Planeta é um pacote de 2. As noites que passam disso entram pela alta temporada. Crianças com menos de 5 anos não entram na conta.</p>
+        <h4 style="margin:30px 0 10px">Baixa temporada <span class="mini" style="font-weight:400">— 30/10 a 22/12, valor de 1 diária</span></h4>
         <table class="tabela-precos">
           <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
           <tbody>
@@ -240,7 +248,7 @@
             <tr><td>5 pessoas</td><td>R$ <span data-preco="baixa-standard-cafe-5">560,00</span></td><td>R$ <span data-preco="baixa-standard-pensao-5">985,00</span></td><td>R$ <span data-preco="baixa-superior-cafe-5">615,00</span></td><td>R$ <span data-preco="baixa-superior-pensao-5">1.040,00</span></td></tr>
           </tbody>
         </table>
-        <h4 style="margin:30px 0 10px">Alta temporada <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <h4 style="margin:30px 0 10px">Alta temporada <span class="mini" style="font-weight:400">— 23/12 a 28/02, valor de 1 diária</span></h4>
         <table class="tabela-precos">
           <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
           <tbody>
@@ -251,7 +259,7 @@
             <tr><td>5 pessoas</td><td>R$ <span data-preco="alta-standard-cafe-5">740,00</span></td><td>R$ <span data-preco="alta-standard-pensao-5">1.165,00</span></td><td>R$ <span data-preco="alta-superior-cafe-5">795,00</span></td><td>R$ <span data-preco="alta-superior-pensao-5">1.220,00</span></td></tr>
           </tbody>
         </table>
-        <h4 style="margin:30px 0 10px">Réveillon <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <h4 style="margin:30px 0 10px">Réveillon <span class="mini" style="font-weight:400">— 31/12, valor de 1 diária, mínimo de 3 noites</span></h4>
         <table class="tabela-precos">
           <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
           <tbody>
@@ -262,7 +270,7 @@
             <tr><td>5 pessoas</td><td>R$ <span data-preco="reveillon-standard-cafe-5">1.630,00</span></td><td>R$ <span data-preco="reveillon-standard-pensao-5">2.565,00</span></td><td>R$ <span data-preco="reveillon-superior-cafe-5">1.750,00</span></td><td>R$ <span data-preco="reveillon-superior-pensao-5">2.685,00</span></td></tr>
           </tbody>
         </table>
-        <h4 style="margin:30px 0 10px">Carnaval <span class="mini" style="font-weight:400">— valor de 1 diária</span></h4>
+        <h4 style="margin:30px 0 10px">Carnaval <span class="mini" style="font-weight:400">— 06/02 a 10/02, valor de 1 diária</span></h4>
         <table class="tabela-precos">
           <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
           <tbody>
@@ -273,7 +281,7 @@
             <tr><td>5 pessoas</td><td>R$ <span data-preco="carnaval-standard-cafe-5">930,00</span></td><td>R$ <span data-preco="carnaval-standard-pensao-5">1.460,00</span></td><td>R$ <span data-preco="carnaval-superior-cafe-5">995,00</span></td><td>R$ <span data-preco="carnaval-superior-pensao-5">1.530,00</span></td></tr>
           </tbody>
         </table>
-        <h4 style="margin:30px 0 10px">Planeta (pacote de 2 diárias) <span class="mini" style="font-weight:400">— valor do pacote de 2 diárias</span></h4>
+        <h4 style="margin:30px 0 10px">Planeta Atlântida <span class="mini" style="font-weight:400">— 30 e 31/01, valor do pacote de 2 diárias</span></h4>
         <table class="tabela-precos">
           <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Superior café da manhã</th></tr></thead>
           <tbody>
@@ -345,9 +353,9 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.9-1.6-.9-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=202612051840" defer></script>
-<script src="assets/js/tarifario.js?v=202612051840" defer></script>
-<script src="assets/js/reservas.js?v=202612051840" defer></script>
-<script type="module" src="assets/js/precos.js?v=202612051840"></script>
+<script src="assets/js/main.js?v=202612051901" defer></script>
+<script src="assets/js/tarifario.js?v=202612051901" defer></script>
+<script src="assets/js/reservas.js?v=202612051901" defer></script>
+<script type="module" src="assets/js/precos.js?v=202612051901"></script>
 </body>
 </html>

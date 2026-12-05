@@ -207,6 +207,8 @@
       : { noites: 0, blocos: [], total: 0, completo: false, semTarifa: [] };
     var n = conta.noites;
     var total = conta.total + (conta.completo ? taxa : 0);
+    /* datas especiais pedem um mínimo de diárias (réveillon: 3) */
+    var minimoFalta = !!(conta.completo && conta.especial && conta.noitesCobradas > n);
 
     $('[data-res="periodo"]').textContent = (entrada && saida)
       ? br(entrada) + ' a ' + br(saida)
@@ -240,6 +242,12 @@
       ' não há tarifa publicada. Envie as datas e a recepção responde com o valor.';
     else if (!conta.completo) aviso.textContent =
       'Os valores da temporada ainda não estão publicados. Envie as datas e a recepção responde com o orçamento.';
+    else if (minimoFalta) aviso.textContent =
+      conta.blocos[0].nome + ' tem mínimo de ' + conta.minimo + ' diárias. ' +
+      'O valor acima é de ' + conta.noitesCobradas + ' noites' +
+      (aptos > 1 ? ' em ' + aptos + ' apartamentos' : '') +
+      (taxa > 0 ? ', já com a taxa de reserva' : '') +
+      '. Se quiser, estenda a estadia no calendário.';
     else aviso.textContent = 'Valor para ' + n + (n === 1 ? ' noite' : ' noites') +
       (aptos > 1 ? ' em ' + aptos + ' apartamentos' : '') +
       (taxa > 0 ? ', já com a taxa de reserva' : '') + '. A confirmação é feita pela recepção.';
@@ -251,8 +259,7 @@
       L.push('• Chegada: ' + br(entrada));
       L.push('• Saída: ' + br(saida));
       if (n) L.push('• Noites: ' + n);
-      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades)
-             + (naoPagam > 0 ? ' (' + pagam + ' na diária; menores de 5 anos não pagam)' : ''));
+      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades));
       L.push('• Apartamentos: ' + aptos + ' ' + ROTULO_APTO[apto] + ', ' + ROTULO_REGIME[regime]);
       if (conta.completo) {
         L.push('');
@@ -260,6 +267,9 @@
           L.push('• ' + b.nome + ': ' + b.noites + (b.noites === 1 ? ' noite' : ' noites') +
                  ' — ' + moeda(b.valor * aptos));
         });
+        if (minimoFalta) L.push('• Mínimo de ' + conta.minimo + ' diárias no ' +
+                                conta.blocos[0].nome.toLowerCase() +
+                                ' (cobradas ' + conta.noitesCobradas + ' noites)');
         if (taxa > 0) L.push('• Taxa de reserva: ' + moeda(taxa));
         L.push('');
         L.push('Valor estimado pelo site: ' + moeda(total));

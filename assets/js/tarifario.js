@@ -11,15 +11,17 @@
      regime    : cafe | meia | pensao
      pessoas   : 1 a 5   (6 pessoas sai da regra do sêxtuplo)
 
-   REGRAS DO TARIFÁRIO (do "LEMBRETE" do hotel):
-   1. Mais de 5 diárias na alta: multiplicar a diária pelo nº de dias.
-   2. Mais de 5 diárias no réveillon: valor de 5 diárias + as que faltam
-      pela tabela de alta. Ou seja, a diária de réveillon vale só a noite
-      da virada; as demais são alta.
-   3. Apartamento sêxtuplo: valor de 5 pessoas ÷ 5 × 6.
+   REGRAS DO TARIFÁRIO (do "LEMBRETE" do hotel e das datas do hotel):
+   1. Alta temporada: a diária multiplica pelo nº de noites.
+   2. Réveillon (31/12): quem pernoita nessa data tem a estadia inteira na
+      tabela de réveillon. Mínimo de 3 diárias. O valor impresso cobre a
+      noite da virada; as demais entram na alta temporada.
+   3. Carnaval: a tabela cobre 3 diárias; as demais entram na alta.
+   4. Planeta Atlântida: pacote fechado de 2 diárias, mínimo de 2.
+   5. Apartamento sêxtuplo: valor de 5 pessoas ÷ 5 × 6.
+   6. Criança com menos de 5 anos não paga diária.
 
-   O carnaval segue a mesma lógica do réveillon, com 3 noites próprias:
-   conferido célula a célula contra a tabela impressa.
+   Tudo conferido célula a célula contra as tabelas impressas.
    ========================================================= */
 (function (global) {
   'use strict';
@@ -27,29 +29,42 @@
   /* ---------------------------------------------------------
      CALENDÁRIO DAS TEMPORADAS   <<< CONFERIR COM O HOTEL >>>
      As tabelas do tarifário trazem os valores, mas não as datas.
-     As faixas abaixo são uma estimativa e precisam ser confirmadas.
-     Cada faixa é em NOITES: "de" é a primeira noite, "ate" a última.
-     A ordem importa: a primeira faixa que casar é a que vale.
-     O que não cair em nenhuma faixa é baixa temporada.
+     Datas passadas pelo hotel. Cada faixa é em NOITES: "de" é a primeira
+     noite, "ate" a última. A ordem importa: a primeira faixa que casar vale.
      --------------------------------------------------------- */
   var CALENDARIO = [
-    { temporada: 'reveillon', de: '2026-12-31', ate: '2026-12-31' }, // 1 noite  — CONFERIR
-    { temporada: 'planeta',   de: '2027-01-29', ate: '2027-01-30' }, // 2 noites — CONFERIR
-    { temporada: 'carnaval',  de: '2027-02-06', ate: '2027-02-08' }, // 3 noites — CONFERIR
-    { temporada: 'alta',      de: '2026-12-19', ate: '2027-02-28' }, //           CONFERIR
+    { temporada: 'reveillon', de: '2026-12-31', ate: '2026-12-31' },
+    { temporada: 'planeta',   de: '2027-01-30', ate: '2027-01-31' },
+    { temporada: 'carnaval',  de: '2027-02-06', ate: '2027-02-10' },
+    { temporada: 'alta',      de: '2026-12-23', ate: '2027-02-28' },
+    { temporada: 'baixa',     de: '2026-10-30', ate: '2026-12-22' },
   ];
 
-  /* quantas noites o valor impresso na tabela cobre */
   var TEMPORADAS = {
-    baixa:     { nome: 'Baixa temporada', noitesDoValor: 1 },
-    alta:      { nome: 'Alta temporada',  noitesDoValor: 1 },
-    reveillon: { nome: 'Réveillon',       noitesDoValor: 1 },
-    carnaval:  { nome: 'Carnaval',        noitesDoValor: 1 },
-    planeta:   { nome: 'Planeta',         noitesDoValor: 2 },
+    baixa:     { nome: 'Baixa temporada' },
+    alta:      { nome: 'Alta temporada'  },
+    reveillon: { nome: 'Réveillon'       },
+    carnaval:  { nome: 'Carnaval'        },
+    planeta:   { nome: 'Planeta'         },
   };
 
+  /* ---------------------------------------------------------
+     DATAS ESPECIAIS
+     Quem pernoita numa dessas datas tem a ESTADIA INTEIRA cobrada por
+     aquela tabela. Dentro dela:
+       cobre  = quantas noites saem na tarifa própria; o que passar vai
+                para a alta temporada
+       minimo = diárias mínimas da reserva
+       bloco  = o valor impresso já é do pacote fechado (não é por noite)
+     --------------------------------------------------------- */
+  var PACOTES = {
+    reveillon: { cobre: 1, minimo: 3, bloco: false },
+    carnaval:  { cobre: 3, minimo: 1, bloco: false },
+    planeta:   { cobre: 2, minimo: 2, bloco: true  },
+  };
+  var ORDEM = ['reveillon', 'carnaval', 'planeta'];   // se a estadia pegar mais de uma
+
   var MAX_PESSOAS_TABELA = 5;   // acima disso vale a regra do sêxtuplo
-  var MAX_NOITES_TABELA  = 5;   // além da 5ª diária, a tarifa é a de alta
   var IDADE_QUE_PAGA     = 5;   // criança com menos de 5 anos não paga
 
   /* ---------- auxiliares ---------- */
@@ -77,16 +92,35 @@
     return 'baixa';
   }
 
-  /* ---------- diária de uma noite ---------- */
+  /* ---------- valor da tabela ----------
+     Para baixa, alta, réveillon e carnaval é a diária. Para o Planeta é o
+     pacote fechado de 2 noites (PACOTES.planeta.bloco). */
   function diaria(temporada, apto, regime, pessoas) {
     var p = Math.min(MAX_PESSOAS_TABELA, Math.max(1, pessoas));
     var v = valorDaTabela(temporada + '-' + apto + '-' + regime + '-' + p);
     if (!v) return 0;
     if (pessoas > MAX_PESSOAS_TABELA) v = v / MAX_PESSOAS_TABELA * pessoas;  // regra 3
-    return v / TEMPORADAS[temporada].noitesDoValor;
+    return v;
   }
 
-  /* ---------- conta a estadia noite a noite ---------- */
+  /* qual data especial a estadia pega, se pegar alguma */
+  function especialDaEstadia(entrada, saida) {
+    var achada = null, d;
+    for (d = entrada; d < saida; d = somaDias(d, 1)) {
+      var t = temporadaDaNoite(d);
+      if (!PACOTES[t]) continue;
+      if (achada === null || ORDEM.indexOf(t) < ORDEM.indexOf(achada)) achada = t;
+    }
+    return achada;
+  }
+
+  /* mínimo de diárias da estadia (as datas especiais pedem mais) */
+  function minimoDeNoites(entrada, saida) {
+    var e = especialDaEstadia(entrada, saida);
+    return e ? PACOTES[e].minimo : 1;
+  }
+
+  /* ---------- conta a estadia ---------- */
   function calcular(entrada, saida, apto, regime, pagantes, apartamentos) {
     apartamentos = apartamentos || 1;
     var fora = {}, blocos = [], total = 0, noites = 0, d;
@@ -95,32 +129,37 @@
       return { noites: 0, total: 0, blocos: [], completo: false, semTarifa: [] };
     }
 
-    /* ---- Réveillon manda na estadia inteira ----
-       Se a reserva pernoita na virada, todas as diárias entram na tabela de
-       réveillon, até 5. Da sexta em diante vale a alta temporada. É a regra 2
-       do LEMBRETE. O mínimo é de 2 pessoas: na tabela de réveillon a linha de
-       1 pessoa é idêntica à de 2. */
-    var pegaReveillon = false;
-    for (d = entrada; d < saida; d = somaDias(d, 1)) {
-      noites++;
-      if (temporadaDaNoite(d) === 'reveillon') pegaReveillon = true;
-    }
-    if (pegaReveillon) {
-      var p = Math.max(2, pagantes);
-      var umaRev = diaria('reveillon', apto, regime, p);
-      var umaAlta = diaria('alta', apto, regime, p);
-      if (!umaRev || !umaAlta) {
+    for (d = entrada; d < saida; d = somaDias(d, 1)) noites++;
+
+    /* ---- as datas especiais mandam na estadia inteira ----
+       Quem pernoita no réveillon, no carnaval ou no Planeta tem a estadia
+       cobrada pela tabela daquela data. Cada uma cobre um número de noites
+       (1, 3 e 2); o que passar disso entra na alta temporada. O réveillon
+       ainda tem mínimo de 3 diárias e mínimo de 2 pessoas — na tabela dele a
+       linha de 1 pessoa é idêntica à de 2. */
+    var especial = especialDaEstadia(entrada, saida);
+    if (especial) {
+      var cfg = PACOTES[especial];
+      var p = (especial === 'reveillon') ? Math.max(2, pagantes) : pagantes;
+      var vEsp = diaria(especial, apto, regime, p);
+      var vAlta = diaria('alta', apto, regime, p);
+      if (!vEsp || !vAlta) {
         return { noites: noites, blocos: [], total: 0, apartamentos: apartamentos,
-                 completo: false, semTarifa: ['Réveillon'] };
+                 especial: especial, minimo: cfg.minimo,
+                 completo: false, semTarifa: [TEMPORADAS[especial].nome] };
       }
-      var nRev = Math.min(noites, MAX_NOITES_TABELA);
-      var nAlta = noites - nRev;
-      blocos.push({ temporada: 'reveillon', nome: TEMPORADAS.reveillon.nome,
-                    noites: nRev, valor: umaRev + (nRev - 1) * umaAlta });
+      var n = Math.max(noites, cfg.minimo);          // cobra o mínimo da data
+      var nPropria = Math.min(n, cfg.cobre);
+      var nAlta = n - nPropria;
+      var valorPropria = cfg.bloco ? vEsp : nPropria * vEsp;
+      blocos.push({ temporada: especial, nome: TEMPORADAS[especial].nome,
+                    noites: nPropria, valor: valorPropria,
+                    diaria: cfg.bloco ? valorPropria / nPropria : vEsp });
       if (nAlta > 0) blocos.push({ temporada: 'alta', nome: TEMPORADAS.alta.nome,
-                                   noites: nAlta, valor: nAlta * umaAlta });
-      total = blocos.reduce(function (s, b) { return s + b.valor; }, 0);
-      return { noites: noites, blocos: blocos, total: total * apartamentos,
+                                   noites: nAlta, diaria: vAlta, valor: nAlta * vAlta });
+      total = valorPropria + nAlta * vAlta;
+      return { noites: noites, noitesCobradas: n, especial: especial, minimo: cfg.minimo,
+               blocos: blocos, total: total * apartamentos,
                apartamentos: apartamentos, completo: true, semTarifa: [] };
     }
 
@@ -138,6 +177,9 @@
     var semTarifa = Object.keys(fora);
     return {
       noites: noites,
+      noitesCobradas: noites,
+      especial: null,
+      minimo: 1,
       blocos: blocos,
       total: total * apartamentos,
       apartamentos: apartamentos,
@@ -159,6 +201,9 @@
     idadeQuePaga: IDADE_QUE_PAGA,
     diaria: diaria,
     temporadaDaNoite: temporadaDaNoite,
+    especialDaEstadia: especialDaEstadia,
+    minimoDeNoites: minimoDeNoites,
+    pacotes: PACOTES,
     nomeTemporada: function (t) { return (TEMPORADAS[t] || {}).nome || t; },
     calendario: CALENDARIO,
   };
