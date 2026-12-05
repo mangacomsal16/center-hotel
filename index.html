@@ -56,7 +56,6 @@
       <a href="acomodacoes.html">Acomodações</a>
       <a href="estrutura.html">Estrutura</a>
       <a href="restaurante.html">Restaurante</a>
-      <a href="galeria.html">Galeria</a>
       <a href="contato.html">Contato</a>
     </nav>
     <div class="topo-dir">
@@ -75,7 +74,6 @@
   <a class="item" href="acomodacoes.html">Acomodações</a>
   <a class="item" href="estrutura.html">Estrutura &amp; Lazer</a>
   <a class="item" href="restaurante.html">Restaurante &amp; Bar</a>
-  <a class="item" href="galeria.html">Galeria</a>
   <a class="item" href="contato.html">Contato</a>
   <div class="contatos">
     <a href="https://wa.me/5551993731024" target="_blank" rel="noopener">WhatsApp (51) 99373-1024</a>
@@ -108,8 +106,8 @@
   <div class="hero-foto">
     <span class="hero-selo">O Gigante do Litoral</span>
     <img src="assets/img/piscina.jpg" alt="Piscina do Center Hotel com guarda-sóis e o prédio do hotel ao fundo" width="1600" height="1200" fetchpriority="high">
-    <!-- faixa de ondas do cartão, no canto direito -->
-    <div class="ondas-borda"><img src="assets/img/ondas.svg" alt=""></div>
+    <!-- faixa com as ondas da logo, no canto direito -->
+    <div class="ondas-borda" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -318,7 +316,7 @@
 </section>
 
 <!-- ============ GALERIA ============ -->
-<section class="secao">
+<section class="secao" id="galeria">
   <div class="wrap">
     <div class="cabeca rev">
       <div>
@@ -331,16 +329,37 @@
     </div>
     <div class="carrossel rev">
       <div class="trilho">
-        <figure><img src="assets/img/recepcao.jpg" alt="Recepção do Center Hotel" loading="lazy"><figcaption>Recepção</figcaption></figure>
-        <figure><img src="assets/img/quarto.jpg" alt="Apartamento do hotel" loading="lazy"><figcaption>Apartamento</figcaption></figure>
-        <figure><img src="assets/img/sala-estar.jpg" alt="Sala de estar com poltronas" loading="lazy"><figcaption>Sala de estar</figcaption></figure>
-        <figure><img src="assets/img/restaurante-salao.jpg" alt="Salão do restaurante" loading="lazy"><figcaption>Restaurante</figcaption></figure>
-        <figure><img src="assets/img/cafe-manha.jpg" alt="Mesa do café da manhã com pães, bolos e cucas" loading="lazy"><figcaption>Café da manhã</figcaption></figure>
-        <figure><img src="assets/img/jardim-balanco.jpg" alt="Jardim com banco de balanço" loading="lazy"><figcaption>Área externa</figcaption></figure>
-        <figure><img src="assets/img/bar-lounge.jpg" alt="Bar do hotel" loading="lazy"><figcaption>Bar</figcaption></figure>
+        <button type="button" data-foto="assets/img/piscina.jpg"><span class="trilho-foto"><img src="assets/img/piscina.jpg" alt="Piscina ao ar livre com guarda-sóis e espreguiçadeiras" loading="lazy"></span><span>Piscinas</span></button>
+        <button type="button" data-foto="assets/img/fachada.jpg"><span class="trilho-foto"><img src="assets/img/fachada.jpg" alt="Fachada do Center Hotel vista da rua" loading="lazy"></span><span>Fachada</span></button>
+        <button type="button" data-foto="assets/img/recepcao.jpg"><span class="trilho-foto"><img src="assets/img/recepcao.jpg" alt="Recepção do hotel" loading="lazy"></span><span>Recepção</span></button>
+        <button type="button" data-foto="assets/img/quarto.jpg"><span class="trilho-foto"><img src="assets/img/quarto.jpg" alt="Apartamento com cama de casal" loading="lazy"></span><span>Apartamento</span></button>
+        <button type="button" data-foto="assets/img/salao-jogos.jpg"><span class="trilho-foto"><img src="assets/img/salao-jogos.jpg" alt="Salão de jogos com tênis de mesa" loading="lazy"></span><span>Salão de jogos</span></button>
+        <button type="button" data-foto="assets/img/restaurante.jpg"><span class="trilho-foto"><img src="assets/img/restaurante.jpg" alt="Salão do restaurante com mesas postas" loading="lazy"></span><span>Restaurante</span></button>
+        <button type="button" data-foto="assets/img/jardim-balanco.jpg"><span class="trilho-foto"><img src="assets/img/jardim-balanco.jpg" alt="Jardim com banco de balanço" loading="lazy"></span><span>Área externa</span></button>
+        <button type="button" data-foto="assets/img/sinuca.jpg"><span class="trilho-foto"><img src="assets/img/sinuca.jpg" alt="Mesa de sinuca" loading="lazy"></span><span>Sinuca</span></button>
+        <button type="button" data-foto="assets/img/buffet.jpg"><span class="trilho-foto"><img src="assets/img/buffet.jpg" alt="Buffet montado no restaurante" loading="lazy"></span><span>Buffet</span></button>
+        <button type="button" data-foto="assets/img/quarto-estar.jpg"><span class="trilho-foto"><img src="assets/img/quarto-estar.jpg" alt="Apartamento com TV e mesa de apoio" loading="lazy"></span><span>Apartamento</span></button>
+        <button type="button" data-foto="assets/img/bar.jpg"><span class="trilho-foto"><img src="assets/img/bar.jpg" alt="Bar do hotel com mesas altas" loading="lazy"></span><span>Bar</span></button>
+        <button type="button" data-foto="assets/img/sala-estar.jpg"><span class="trilho-foto"><img src="assets/img/sala-estar.jpg" alt="Sala de estar com poltronas de vime" loading="lazy"></span><span>Sala de estar</span></button>
+        <button type="button" data-foto="assets/img/cafe-manha.jpg"><span class="trilho-foto"><img src="assets/img/cafe-manha.jpg" alt="Mesa do café da manhã com pães, bolos e cucas" loading="lazy"></span><span>Café da manhã</span></button>
+        <button type="button" data-foto="assets/img/jardim.jpg"><span class="trilho-foto"><img src="assets/img/jardim.jpg" alt="Área externa ajardinada com bancos" loading="lazy"></span><span>Área externa</span></button>
+        <button type="button" data-foto="assets/img/restaurante-salao.jpg"><span class="trilho-foto"><img src="assets/img/restaurante-salao.jpg" alt="Salão do restaurante decorado" loading="lazy"></span><span>Restaurante</span></button>
+        <button type="button" data-foto="assets/img/buffet-saladas.jpg"><span class="trilho-foto"><img src="assets/img/buffet-saladas.jpg" alt="Travessas de saladas no buffet" loading="lazy"></span><span>Saladas</span></button>
+        <button type="button" data-foto="assets/img/sala-convivencia.jpg"><span class="trilho-foto"><img src="assets/img/sala-convivencia.jpg" alt="Sala de convivência com poltronas" loading="lazy"></span><span>Sala de convivência</span></button>
+        <button type="button" data-foto="assets/img/drink.jpg"><span class="trilho-foto"><img src="assets/img/drink.jpg" alt="Drink servido no bar" loading="lazy"></span><span>Drinks</span></button>
+        <button type="button" data-foto="assets/img/recepcao-balcao.jpg"><span class="trilho-foto"><img src="assets/img/recepcao-balcao.jpg" alt="Balcão da recepção" loading="lazy"></span><span>Recepção</span></button>
+        <button type="button" data-foto="assets/img/frutas.jpg"><span class="trilho-foto"><img src="assets/img/frutas.jpg" alt="Mesa de frutas com morangos e uvas" loading="lazy"></span><span>Mesa de frutas</span></button>
+        <button type="button" data-foto="assets/img/bar-lounge.jpg"><span class="trilho-foto"><img src="assets/img/bar-lounge.jpg" alt="Ambiente do bar com mesas altas" loading="lazy"></span><span>Bar</span></button>
+        <button type="button" data-foto="assets/img/salgados.jpg"><span class="trilho-foto"><img src="assets/img/salgados.jpg" alt="Bandejas de salgados" loading="lazy"></span><span>Salgados</span></button>
+        <button type="button" data-foto="assets/img/restaurante-buffet.jpg"><span class="trilho-foto"><img src="assets/img/restaurante-buffet.jpg" alt="Buffet montado no salão" loading="lazy"></span><span>Buffet</span></button>
+        <button type="button" data-foto="assets/img/suco.jpg"><span class="trilho-foto"><img src="assets/img/suco.jpg" alt="Suco natural servido no bar" loading="lazy"></span><span>Sucos naturais</span></button>
+        <button type="button" data-foto="assets/img/frutas-escultura.jpg"><span class="trilho-foto"><img src="assets/img/frutas-escultura.jpg" alt="Frutas esculpidas na mesa do buffet" loading="lazy"></span><span>Mesa de frutas</span></button>
+        <button type="button" data-foto="assets/img/recepcao-hall.jpg"><span class="trilho-foto"><img src="assets/img/recepcao-hall.jpg" alt="Hall de entrada do hotel" loading="lazy"></span><span>Hall de entrada</span></button>
+        <button type="button" data-foto="assets/img/salao-panoramico.jpg"><span class="trilho-foto"><img src="assets/img/salao-panoramico.jpg" alt="Vista ampla do salão de convivência" loading="lazy"></span><span>Salão de convivência</span></button>
+        <button type="button" data-foto="assets/img/fachada-lateral.jpg"><span class="trilho-foto"><img src="assets/img/fachada-lateral.jpg" alt="Lateral do prédio do hotel" loading="lazy"></span><span>Fachada</span></button>
       </div>
     </div>
-    <p style="margin-top:34px"><a class="seta" href="galeria.html">Ver todas as fotos</a></p>
+    <p class="mini" style="margin-top:28px">Clique em qualquer foto para ampliar. Use as setas do teclado para navegar.</p>
   </div>
 </section>
 
@@ -359,6 +378,15 @@
 </section>
 
 </main>
+
+<!-- lupa da galeria -->
+<div class="lupa" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button class="fechar" type="button" aria-label="Fechar">&times;</button>
+  <button class="nav ant" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <img src="" alt="">
+  <button class="nav prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="conta"></span>
+</div>
 
 <!-- ============ RODAPÉ ============ -->
 <div class="divisor" aria-hidden="true"></div>
@@ -386,7 +414,6 @@
           <li><a href="acomodacoes.html">Acomodações</a></li>
           <li><a href="estrutura.html">Estrutura &amp; Lazer</a></li>
           <li><a href="restaurante.html">Restaurante &amp; Bar</a></li>
-          <li><a href="galeria.html">Galeria de fotos</a></li>
         </ul>
       </div>
       <div>

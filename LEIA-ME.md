@@ -22,8 +22,6 @@ index.html          Home: hero, barra de reservas, o hotel, acomodações,
 acomodacoes.html    Apartamentos (casal, família, grupos)
 estrutura.html      Piscinas, jogos, cinema, recreação, localização
 restaurante.html    Restaurante, buffet, bar, grupos
-galeria.html        Galeria com lightbox (setas do teclado funcionam) — 28 fotos
-                    em 4 colunas, 7 linhas exatas, sem sobra no fim
 contato.html        Formulário, telefones, e-mail e mapa
 assets/css/style.css
 assets/js/main.js
@@ -60,8 +58,9 @@ Todas as cores ficam em `:root`, no topo de `assets/css/style.css`.
 | `logo-azul.png` | logo empilhada azul — impressos, redes |
 | `logo-branco.png` | logo empilhada branca — rodapé |
 | `marca-azul.png` / `marca-branco.png` | só o símbolo (sol + ondas) — favicon, avatar |
-| `ondas.svg` | fita de ondas do cartão, na vertical (faixa do hero) |
-| `ondas-h.svg` | a mesma fita na horizontal (divisores entre seções) |
+| `ondas-logo.svg` | ondas da logo, na vertical (faixas laterais) |
+| `ondas-logo-h.svg` | as mesmas ondas na horizontal (divisor do rodapé) |
+| `ondas-logo-azul.svg` | a versão horizontal em azul, para fundos claros |
 
 **Como as ondas estão distribuídas:**
 

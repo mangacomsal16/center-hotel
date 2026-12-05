@@ -163,9 +163,9 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .ondas-canto{
   position:absolute; top:0; right:0; bottom:0; width:var(--ondas-w);
   z-index:3; pointer-events:none;
-  /* um traço só por seção: a onda acompanha a altura, e o filete branco
-     não deforma porque o SVG usa vector-effect="non-scaling-stroke" */
-  background:url("../img/ondas.svg") no-repeat center / 100% 100%;
+  /* as ondas da logo, repetindo na proporção original (1 : 1,558),
+     para a espessura do traço não deformar seja qual for a altura */
+  background:url("../img/ondas-logo.svg") repeat-y center top / 100% calc(var(--ondas-w) * 1.558);
 }
 .ondas-borda{ background-color:var(--navy); }
 
@@ -177,7 +177,7 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 /* divisor horizontal: só na última seção, entrando no rodapé */
 .divisor{
   height:clamp(72px,7.6vw,124px); width:100%;
-  background:var(--navy) url("../img/ondas-h.svg") repeat-x left center / auto 100%;
+  background:var(--navy) url("../img/ondas-logo-h.svg") repeat-x left center / auto 100%;
   pointer-events:none;
 }
 
@@ -345,9 +345,17 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 }
 .trilho::-webkit-scrollbar{ display:none; }
 .trilho > *{ scroll-snap-align:start; }
-.trilho figure{ margin:0; }
-.trilho img{ width:100%; aspect-ratio:3/4; object-fit:cover; }
-.trilho figcaption{ padding-top:12px; font-size:.85rem; color:var(--cinza); }
+.trilho button{
+  display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in;
+  text-align:left; font:inherit;
+}
+.trilho-foto{ display:block; overflow:hidden; }
+.trilho img{
+  width:100%; aspect-ratio:3/4; object-fit:cover; background:var(--azul-suave-2);
+  transition:transform .7s cubic-bezier(.22,.61,.36,1), filter var(--t);
+}
+.trilho button:hover img{ transform:scale(1.03); filter:brightness(1.05); }
+.trilho-foto + span{ display:block; padding-top:12px; font-size:.85rem; color:var(--cinza); }
 .setas{ display:flex; gap:10px; }
 .setas button{
   width:46px; height:46px; border:1px solid var(--linha); background:#fff; cursor:pointer;
