@@ -30,9 +30,7 @@ TAB = {
  },
  "planeta": {
    "standard-cafe":   [745, 875, 1175, 1475, 1775],
-   "standard-meia":   [960, 1285, 1800, 2295, 2795],
    "superior-cafe":   [790, 1010, 1310, 1610, 1910],
-   "superior-meia":   [1080, 1415, 1920, 2425, 2930],
  },
 }
 
@@ -112,7 +110,7 @@ print("divergencias:", erros if erros else "nenhuma")
 # ---------- gera o HTML da tabela editavel ----------
 NOMES = {"baixa": "Baixa temporada", "alta": "Alta temporada", "reveillon": "Réveillon",
          "carnaval": "Carnaval", "planeta": "Planeta (pacote de 2 diárias)"}
-REG = {"cafe": "café da manhã", "pensao": "pensão completa", "meia": "meia pensão"}
+REG = {"cafe": "café da manhã", "pensao": "pensão completa"}
 
 def brl(v):
     s = "%0.2f" % v

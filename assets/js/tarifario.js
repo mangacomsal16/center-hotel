@@ -49,6 +49,8 @@
   };
 
   var MAX_PESSOAS_TABELA = 5;   // acima disso vale a regra do sêxtuplo
+  var MAX_NOITES_TABELA  = 5;   // além da 5ª diária, a tarifa é a de alta
+  var IDADE_QUE_PAGA     = 5;   // criança com menos de 5 anos não paga
 
   /* ---------- auxiliares ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -85,24 +87,47 @@
   }
 
   /* ---------- conta a estadia noite a noite ---------- */
-  function calcular(entrada, saida, apto, regime, pessoas, apartamentos) {
+  function calcular(entrada, saida, apto, regime, pagantes, apartamentos) {
     apartamentos = apartamentos || 1;
     var fora = {}, blocos = [], total = 0, noites = 0, d;
 
     if (!entrada || !saida || saida <= entrada) {
       return { noites: 0, total: 0, blocos: [], completo: false, semTarifa: [] };
     }
-    /* Mínimo de 2 pessoas quando a estadia pega a virada do ano: na tabela de
-       réveillon a linha de 1 pessoa é idêntica à de 2, inclusive nas diárias
-       extras. Conferido contra as 400 células das tabelas impressas. */
-    if (pessoas < 2) {
-      for (d = entrada; d < saida; d = somaDias(d, 1)) {
-        if (temporadaDaNoite(d) === 'reveillon') { pessoas = 2; break; }
-      }
+
+    /* ---- Réveillon manda na estadia inteira ----
+       Se a reserva pernoita na virada, todas as diárias entram na tabela de
+       réveillon, até 5. Da sexta em diante vale a alta temporada. É a regra 2
+       do LEMBRETE. O mínimo é de 2 pessoas: na tabela de réveillon a linha de
+       1 pessoa é idêntica à de 2. */
+    var pegaReveillon = false;
+    for (d = entrada; d < saida; d = somaDias(d, 1)) {
+      noites++;
+      if (temporadaDaNoite(d) === 'reveillon') pegaReveillon = true;
     }
+    if (pegaReveillon) {
+      var p = Math.max(2, pagantes);
+      var umaRev = diaria('reveillon', apto, regime, p);
+      var umaAlta = diaria('alta', apto, regime, p);
+      if (!umaRev || !umaAlta) {
+        return { noites: noites, blocos: [], total: 0, apartamentos: apartamentos,
+                 completo: false, semTarifa: ['Réveillon'] };
+      }
+      var nRev = Math.min(noites, MAX_NOITES_TABELA);
+      var nAlta = noites - nRev;
+      blocos.push({ temporada: 'reveillon', nome: TEMPORADAS.reveillon.nome,
+                    noites: nRev, valor: umaRev + (nRev - 1) * umaAlta });
+      if (nAlta > 0) blocos.push({ temporada: 'alta', nome: TEMPORADAS.alta.nome,
+                                   noites: nAlta, valor: nAlta * umaAlta });
+      total = blocos.reduce(function (s, b) { return s + b.valor; }, 0);
+      return { noites: noites, blocos: blocos, total: total * apartamentos,
+               apartamentos: apartamentos, completo: true, semTarifa: [] };
+    }
+
+    noites = 0;
     for (d = entrada; d < saida; d = somaDias(d, 1)) {
       var t = temporadaDaNoite(d);
-      var v = diaria(t, apto, regime, pessoas);
+      var v = diaria(t, apto, regime, pagantes);
       noites++;
       if (!v) { fora[t] = true; continue; }
       total += v;
@@ -121,8 +146,17 @@
     };
   }
 
+  /* quantas pessoas entram na conta: adultos + crianças de 5 anos ou mais */
+  function pagantes(adultos, idades) {
+    var n = adultos || 0;
+    (idades || []).forEach(function (i) { if (parseInt(i, 10) >= IDADE_QUE_PAGA) n++; });
+    return n;
+  }
+
   global.Tarifario = {
     calcular: calcular,
+    pagantes: pagantes,
+    idadeQuePaga: IDADE_QUE_PAGA,
     diaria: diaria,
     temporadaDaNoite: temporadaDaNoite,
     nomeTemporada: function (t) { return (TEMPORADAS[t] || {}).nome || t; },

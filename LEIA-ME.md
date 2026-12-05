@@ -141,7 +141,7 @@ A chave de cada valor é `temporada-apartamento-regime-pessoas`:
 |---|---|
 | temporada | `baixa`, `alta`, `reveillon`, `carnaval`, `planeta` |
 | apartamento | `standard`, `superior` |
-| regime | `cafe`, `meia`, `pensao` |
+| regime | `cafe`, `pensao` |
 | pessoas | `1` a `5` |
 
 Exemplo: `alta-superior-pensao-3` é a diária de alta temporada, apartamento
@@ -177,13 +177,17 @@ estadias que atravessam datas especiais.
 As regras vieram do "LEMBRETE" do tarifário e foram conferidas contra as 400
 células das tabelas impressas, sem nenhuma divergência:
 
-- **Réveillon** cobra 1 noite na tarifa própria; as demais entram pela alta.
+- **Réveillon manda na estadia inteira.** Quem pernoita na virada paga todas as
+  diárias pela tabela de réveillon, até cinco. Da sexta em diante entra a alta
+  temporada.
 - **Carnaval** cobra 3 noites na tarifa própria; as demais entram pela alta.
 - **Planeta** é um pacote de 2 diárias (o valor da tabela já é das duas noites).
-- **Mais de 5 diárias** segue multiplicando, que é o que a conta noite a noite faz.
 - **Apartamento sêxtuplo**: valor de 5 pessoas ÷ 5 × 6.
 - **Réveillon com 1 pessoa** paga como 2. Isso não está escrito no tarifário, mas
   a linha de 1 pessoa é idêntica à de 2 em todas as colunas — saiu dos números.
+- **Crianças com menos de 5 anos não pagam.** Entram na lotação do apartamento,
+  que continua em 6 pessoas, mas ficam fora da diária. De 5 anos em diante,
+  contam como pessoa. O limite fica em `IDADE_QUE_PAGA`, em `tarifario.js`.
 
 `ferramentas/tarifas.py` guarda os 100 valores e roda essa conferência. Se o
 tarifário mudar, é só atualizar os números lá e rodar
@@ -205,9 +209,12 @@ topo de `assets/js/tarifario.js` e hoje está com uma **estimativa**:
 **Confirme essas datas com o hotel antes de divulgar o site**, senão o cálculo
 mostra a tarifa de outra temporada.
 
-Outro ponto em aberto: a tabela do Planeta só tem café da manhã e meia pensão.
-Se alguém escolher pensão completa nesse período, o site mostra "Sob consulta" e
-manda falar com a recepção.
+Outro ponto em aberto: **meia pensão foi removida** do site, a pedido do hotel.
+Como a tabela do Planeta só trazia café da manhã e meia pensão, esse período
+ficou só com café da manhã — quem escolher pensão completa nessas datas vê
+"Sob consulta" e é mandado falar com a recepção. Se existir um valor de pensão
+completa para o Planeta, é só acrescentar na tabela com a chave
+`planeta-standard-pensao-1` (e as demais).
 
 ## Cache dos arquivos
 

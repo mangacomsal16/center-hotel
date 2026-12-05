@@ -173,10 +173,13 @@
     }
     return $$('[data-idade]', grade).map(function (s) { return rotuloIdade(s.value); });
   }
+  function idadesCruas() {
+    return $$('[data-idade]').map(function (s) { return parseInt(s.value, 10); });
+  }
 
   /* ---------- Resumo ---------- */
   var ROTULO_APTO = { standard: 'Standard', superior: 'Superior' };
-  var ROTULO_REGIME = { cafe: 'café da manhã', meia: 'meia pensão', pensao: 'pensão completa' };
+  var ROTULO_REGIME = { cafe: 'café da manhã', pensao: 'pensão completa' };
 
   function linhaResumo(rotulo, valor) {
     var d = document.createElement('div');
@@ -193,11 +196,14 @@
     var aptos = parseInt(($('[name="apartamentos"]') || {}).value, 10) || 1;
     var apto = ($('[name="apto"]') || {}).value || 'standard';
     var regime = ($('[name="regime"]') || {}).value || 'cafe';
-    var pessoas = g.a + g.c;
     var taxa = preco('taxa');
+    var T = window.Tarifario;
+    /* crianças com menos de 5 anos não entram na conta */
+    var pagam = T ? T.pagantes(g.a, idadesCruas()) : g.a + g.c;
+    var naoPagam = (g.a + g.c) - pagam;
 
-    var conta = window.Tarifario
-      ? window.Tarifario.calcular(entrada, saida, apto, regime, pessoas, aptos)
+    var conta = T
+      ? T.calcular(entrada, saida, apto, regime, pagam, aptos)
       : { noites: 0, blocos: [], total: 0, completo: false, semTarifa: [] };
     var n = conta.noites;
     var total = conta.total + (conta.completo ? taxa : 0);
@@ -206,7 +212,8 @@
       ? br(entrada) + ' a ' + br(saida)
       : (entrada ? br(entrada) + ' — escolha a saída' : 'Escolha as datas');
     $('[data-res="noites"]').textContent = n ? n + (n === 1 ? ' noite' : ' noites') : '—';
-    $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c, idades);
+    $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c, idades)
+      + (naoPagam > 0 ? ' · ' + pagam + (pagam === 1 ? ' paga' : ' pagam') : '');
     $('[data-res="apartamentos"]').textContent =
       aptos + (aptos === 1 ? ' apartamento ' : ' apartamentos ') + ROTULO_APTO[apto] +
       ', ' + ROTULO_REGIME[regime];
@@ -244,7 +251,8 @@
       L.push('• Chegada: ' + br(entrada));
       L.push('• Saída: ' + br(saida));
       if (n) L.push('• Noites: ' + n);
-      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades));
+      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades)
+             + (naoPagam > 0 ? ' (' + pagam + ' na diária; menores de 5 anos não pagam)' : ''));
       L.push('• Apartamentos: ' + aptos + ' ' + ROTULO_APTO[apto] + ', ' + ROTULO_REGIME[regime]);
       if (conta.completo) {
         L.push('');
