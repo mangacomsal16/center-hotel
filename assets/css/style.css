@@ -614,7 +614,10 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 }
 @media (max-width:720px){
   .cal-meses{ grid-template-columns:1fr; }
-  .cal-dias button{ font-size:1.12rem; min-height:52px; }
+  .cal{ padding:16px; }
+  /* no celular a largura manda: aspect-ratio + min-height empurrava a página */
+  .cal-dias button,.cal-dias span{ min-height:0; }
+  .cal-dias button{ font-size:1rem; }
 }
 
 /* idades das crianças */
