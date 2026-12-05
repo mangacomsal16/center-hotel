@@ -36,10 +36,13 @@
   var FIM_ENTRADA = somaDias(FIM, -1); // última chegada, para caber ao menos uma diária
 
   /* ---------- Hóspedes (máx. 6, adultos + crianças) ---------- */
-  function textoHospedes(a, c) {
+  function textoHospedes(a, c, idades) {
     a = a || 0; c = c || 0;
     var t = a + (a === 1 ? ' adulto' : ' adultos');
-    if (c > 0) t += ' e ' + c + (c === 1 ? ' criança' : ' crianças');
+    if (c > 0) {
+      t += ' e ' + c + (c === 1 ? ' criança' : ' crianças');
+      if (idades && idades.length) t += ' (' + idades.join(', ') + ')';
+    }
     return t;
   }
   function limitarHospedes(form) {
@@ -92,6 +95,50 @@
     window.open('https://wa.me/' + ZAP + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
   }
 
+  /* só os assuntos de reserva e orçamento pedem datas, hóspedes e apartamentos */
+  function assuntoPedeDatas(form) {
+    var sel = $('[name="assunto"]', form);
+    if (!sel) return true;
+    return /reserva|orçamento|orcamento/i.test(sel.value);
+  }
+  function rotuloIdade(v) {
+    v = parseInt(v, 10);
+    return v === 0 ? 'menos de 1 ano' : v + (v === 1 ? ' ano' : ' anos');
+  }
+  function montarIdades(form) {
+    var caixa = $('[data-idades]', form);
+    if (!caixa) return [];
+    var grade = $('.idades', caixa);
+    var c = parseInt(($('[name="criancas"]', form) || {}).value, 10) || 0;
+    caixa.hidden = c === 0 || !assuntoPedeDatas(form);
+    if (grade.children.length !== c) {
+      var antigos = $$('[data-idade]', grade).map(function (s) { return s.value; });
+      grade.innerHTML = '';
+      for (var i = 0; i < c; i++) {
+        var bloco = document.createElement('div');
+        var lab = document.createElement('label');
+        lab.setAttribute('for', 'idade' + i);
+        lab.textContent = (i + 1) + 'ª criança';
+        var sel = document.createElement('select');
+        sel.id = 'idade' + i; sel.name = 'idade' + i;
+        sel.setAttribute('data-idade', '');
+        for (var j = 0; j <= 17; j++) {
+          var op = document.createElement('option');
+          op.value = j; op.textContent = rotuloIdade(j);
+          sel.appendChild(op);
+        }
+        sel.value = antigos[i] !== undefined ? antigos[i] : '6';
+        bloco.appendChild(lab); bloco.appendChild(sel); grade.appendChild(bloco);
+      }
+    }
+    return $$('[data-idade]', grade).map(function (s) { return rotuloIdade(s.value); });
+  }
+  function alternarCampos(form) {
+    var bloco = $('[data-campos-reserva]', form);
+    if (bloco) bloco.hidden = !assuntoPedeDatas(form);
+    montarIdades(form);
+  }
+
   function msgContato(form) {
     var d = new FormData(form);
     var a = parseInt(d.get('adultos'), 10) || 2;
@@ -102,9 +149,11 @@
     L.push('• Nome: ' + (d.get('nome') || '—'));
     L.push('• E-mail: ' + (d.get('email') || '—'));
     if ((d.get('telefone') || '').trim()) L.push('• Telefone: ' + d.get('telefone'));
-    L.push('• Período: ' + brDate(d.get('entrada')) + ' a ' + brDate(d.get('saida')));
-    L.push('• Hóspedes: ' + textoHospedes(a, c));
-    if (d.get('apartamentos')) L.push('• Apartamentos: ' + d.get('apartamentos'));
+    if (assuntoPedeDatas(form)) {
+      L.push('• Período: ' + brDate(d.get('entrada')) + ' a ' + brDate(d.get('saida')));
+      L.push('• Hóspedes: ' + textoHospedes(a, c, montarIdades(form)));
+      if (d.get('apartamentos')) L.push('• Apartamentos: ' + d.get('apartamentos'));
+    }
     var m = (d.get('mensagem') || '').trim();
     if (m) { L.push(''); L.push(m); }
     return L.join('\n');
@@ -151,7 +200,11 @@
     });
 
     formContato.addEventListener('input', atualizarPrevia);
-    formContato.addEventListener('change', atualizarPrevia);
+    formContato.addEventListener('change', function () {
+      alternarCampos(formContato);
+      atualizarPrevia();
+    });
+    alternarCampos(formContato);
     atualizarPrevia();
 
     formContato.addEventListener('submit', function (e) {

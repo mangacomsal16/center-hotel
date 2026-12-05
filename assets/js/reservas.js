@@ -129,15 +129,56 @@
     $$('option', A).forEach(function (o) { o.disabled = ((parseInt(o.value, 10) || 0) + c) > MAX_HOSPEDES; });
     return { a: a, c: c };
   }
-  function textoHospedes(a, c) {
+  function textoHospedes(a, c, idades) {
     var t = a + (a === 1 ? ' adulto' : ' adultos');
-    if (c > 0) t += ' e ' + c + (c === 1 ? ' criança' : ' crianças');
+    if (c > 0) {
+      t += ' e ' + c + (c === 1 ? ' criança' : ' crianças');
+      if (idades && idades.length) t += ' (' + idades.join(', ') + ')';
+    }
     return t;
+  }
+
+  /* ---------- Idade das crianças ---------- */
+  function rotuloIdade(v) {
+    v = parseInt(v, 10);
+    return v === 0 ? 'menos de 1 ano' : v + (v === 1 ? ' ano' : ' anos');
+  }
+  function montarIdades() {
+    var caixa = $('[data-idades]');
+    if (!caixa) return [];
+    var grade = $('.idades', caixa);
+    var c = parseInt($('[name="criancas"]').value, 10) || 0;
+    caixa.hidden = c === 0;
+    if (grade.children.length !== c) {
+      var antigos = $$('[data-idade]', grade).map(function (s) { return s.value; });
+      grade.innerHTML = '';
+      for (var i = 0; i < c; i++) {
+        var bloco = document.createElement('div');
+        var lab = document.createElement('label');
+        lab.setAttribute('for', 'idade' + i);
+        lab.textContent = (i + 1) + 'ª criança';
+        var sel = document.createElement('select');
+        sel.id = 'idade' + i;
+        sel.name = 'idade' + i;
+        sel.setAttribute('data-idade', '');
+        for (var j = 0; j <= 17; j++) {
+          var op = document.createElement('option');
+          op.value = j;
+          op.textContent = rotuloIdade(j);
+          sel.appendChild(op);
+        }
+        sel.value = antigos[i] !== undefined ? antigos[i] : '6';
+        sel.addEventListener('change', atualizar);
+        bloco.appendChild(lab); bloco.appendChild(sel); grade.appendChild(bloco);
+      }
+    }
+    return $$('[data-idade]', grade).map(function (s) { return rotuloIdade(s.value); });
   }
 
   /* ---------- Resumo ---------- */
   function atualizar() {
     var g = limitar();
+    var idades = montarIdades();
     var aptos = parseInt(($('[name="apartamentos"]') || {}).value, 10) || 1;
     var n = (entrada && saida) ? noites(entrada, saida) : 0;
     var pessoas = g.a + g.c;
@@ -150,7 +191,7 @@
       ? br(entrada) + ' a ' + br(saida)
       : (entrada ? br(entrada) + ' — escolha a saída' : 'Escolha as datas');
     $('[data-res="noites"]').textContent = n ? n + (n === 1 ? ' noite' : ' noites') : '—';
-    $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c);
+    $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c, idades);
     $('[data-res="apartamentos"]').textContent = aptos + (aptos === 1 ? ' apartamento' : ' apartamentos');
     $('[data-res="diaria"]').textContent = temPreco ? moeda(tarifa) : 'sob consulta';
     $('[data-res="hospedagem"]').textContent = (temPreco && n) ? moeda(hospedagem) : '—';
@@ -169,7 +210,7 @@
       L.push('• Chegada: ' + br(entrada));
       L.push('• Saída: ' + br(saida));
       if (n) L.push('• Noites: ' + n);
-      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c));
+      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades));
       L.push('• Apartamentos: ' + aptos);
       if (temPreco && n) {
         L.push('');
