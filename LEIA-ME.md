@@ -33,6 +33,11 @@ assets/img/         Fotos do hotel + logos + ondas.svg
 
 ## Identidade visual
 
+As seções se alternam em **três tons**: branco, o azul-névoa `--azul-suave` e o
+azul-marinho `--navy`. O azul-névoa foi escolhido claro o bastante para o texto
+cinza manter contraste AA sobre ele (4,7:1) e escuro o bastante para não se
+confundir com o branco.
+
 | Token | Cor | Onde veio |
 |---|---|---|
 | `--azul` | `#1F6AD4` | azul das ondas do cartão — substitui o laranja da logo |
@@ -41,8 +46,8 @@ assets/img/         Fotos do hotel + logos + ondas.svg
 | `--gelo` | `#BCDCE6` | onda azul-gelo do cartão |
 | `--menta` | `#8FD0AE` | onda verde do cartão |
 | `--roxo` | `#7244C0` | fundo roxo do cartão (uso pontual) |
-| `--azul-bebe` | `#E4EFFA` | azul bebê: fundo do hero e das seções claras |
-| `--azul-bebe-2` | `#CFE2F5` | um tom abaixo: etiquetas e fundo das fotos |
+| `--azul-suave` | `#D6E7EF` | 3º tom das seções e do hero, tirado da onda gelo do cartão |
+| `--azul-suave-2` | `#B3D0E0` | um tom abaixo: etiquetas e fundo das fotos |
 
 Todas as cores ficam em `:root`, no topo de `assets/css/style.css`.
 
