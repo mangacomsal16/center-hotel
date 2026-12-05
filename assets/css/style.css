@@ -222,7 +222,7 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .reserva{ position:relative; z-index:20; margin-top:-70px; }
 .reserva-caixa{
   background:#fff; box-shadow:var(--sombra-lg); border:1px solid var(--linha);
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:stretch;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) auto; align-items:stretch;
 }
 .campo{
   display:flex; align-items:center; gap:13px; padding:17px 24px;
@@ -240,8 +240,43 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   display:inline-block; margin-left:6px; padding:1px 6px; border-radius:2px;
   background:var(--azul-suave-2); color:var(--grafite); font-size:.62rem; letter-spacing:.08em;
 }
-.hospedes{ display:flex; gap:8px; }
+.hospedes{ display:flex; gap:10px; }
+.hospedes-item{ flex:1 1 0; min-width:0; }
 .hospedes select{ flex:1 1 0; min-width:0; }
+.hospedes .contador{ flex:1 1 0; }
+
+/* ---------- Contador de + e − (hóspedes) ---------- */
+.contador{
+  display:flex; align-items:center; gap:4px; min-width:0;
+  border:1px solid var(--linha); background:#fff; padding:3px;
+}
+.contador button{
+  flex:0 0 auto; width:28px; height:28px; padding:0; border-radius:2px;
+  border:1px solid var(--linha); background:#fff; color:var(--azul-escuro);
+  font-size:1.05rem; line-height:1; font-family:inherit; font-weight:500; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:border-color var(--t), color var(--t), background var(--t);
+}
+.contador button:hover:not(:disabled){ border-color:var(--azul); color:var(--azul); background:var(--azul-suave); }
+.contador button:disabled{ opacity:.3; cursor:default; }
+.contador output{
+  flex:1 1 auto; min-width:0; text-align:center; cursor:default;
+  font-size:.86rem; font-weight:500; color:var(--tinta);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.campo .contador{ margin-top:1px; }
+.resumo-campos .contador{ padding:4px; }
+.resumo-campos .contador button{ width:32px; height:32px; }
+.resumo-campos .contador output{ font-size:.9rem; }
+/* no formulário de contato a altura acompanha os outros campos */
+.form-campos .contador{ padding:5px; }
+.form-campos .contador button{ width:36px; height:36px; }
+.form-campos .contador output{ font-size:.95rem; }
+/* rótulo dos campos que não têm mais um <select> para apontar */
+.campo .rotulo-campo{
+  display:block; font-size:.675rem; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--cinza); margin-bottom:3px; font-weight:600;
+}
 .reserva .btn{ border-radius:0; padding-inline:clamp(26px,3vw,46px); }
 .reserva-nota{
   display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center;
@@ -408,10 +443,11 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .info-lista svg{ width:19px; height:19px; stroke:var(--azul); margin-top:3px; }
 .info-lista b{ display:block; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--cinza); font-weight:600; margin-bottom:4px; }
 .info-lista a:hover{ color:var(--azul); }
+.info-lista--larga{ grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px clamp(34px,5vw,70px); }
 
 .form{ display:grid; gap:18px; }
 .form .dupla{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-.form label{ display:block; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:var(--cinza); font-weight:600; margin-bottom:7px; }
+.form label,.form .rotulo-form{ display:block; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:var(--cinza); font-weight:600; margin-bottom:7px; }
 .form input,.form textarea,.form select{
   width:100%; padding:13px 15px; border:1px solid var(--linha); border-radius:2px;
   font-family:inherit; font-size:.95rem; color:var(--tinta); background:#fff; transition:border-color var(--t);
@@ -647,3 +683,10 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
 .tarifario-corpo .tabela-precos{ min-width:560px; }
 .tarifario-corpo .tabela-precos td:not(:first-child),
 .tarifario-corpo .tabela-precos th:not(:first-child){ text-align:right; }
+
+/* aviso do mínimo de diárias, embaixo do calendário */
+.cal-aviso{
+  margin-top:18px; padding:11px 14px; border-left:3px solid var(--azul);
+  background:var(--azul-suave); color:var(--grafite); font-size:.86rem;
+}
+.cal-aviso[hidden]{ display:none; }

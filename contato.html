@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612051901">
+<link rel="stylesheet" href="assets/css/style.css?v=202612051924">
 <noscript><style>.rev{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -113,7 +113,7 @@
             <div><label for="telefone">Telefone / WhatsApp</label><input type="tel" id="telefone" name="telefone" autocomplete="tel" placeholder="(51) 90000-0000"></div>
             <div><label for="assunto">Assunto</label>
               <select id="assunto" name="assunto">
-                <option>Reserva de apartamento</option>
+                <option>Reserva de quarto</option>
                 <option>Orçamento para grupo ou excursão</option>
                 <option>Dúvidas sobre o hotel</option>
                 <option>Restaurante e refeições</option>
@@ -126,35 +126,21 @@
             <div><label for="entrada">Chegada</label><input type="date" id="entrada" name="entrada" data-quando="entrada" max="2027-02-27"></div>
             <div><label for="saida">Saída</label><input type="date" id="saida" name="saida" data-quando="saida" max="2027-02-28"></div>
           </div>
-          <div class="dupla">
-            <div><label for="adultos">Adultos</label>
-              <select id="adultos" name="adultos">
-                <option value="1">1 adulto</option>
-                <option value="2" selected>2 adultos</option>
-                <option value="3">3 adultos</option>
-                <option value="4">4 adultos</option>
-                <option value="5">5 adultos</option>
-                <option value="6">6 adultos</option>
-              </select>
+          <div class="dupla form-campos">
+            <div><span class="rotulo-form">Adultos</span>
+              <div class="contador" data-contador data-curto role="group" aria-label="Adultos" data-grupo="hospedes" data-grupo-max="6" data-min="1" data-max="6" data-rotulo="adulto|adultos"><button type="button" data-menos aria-label="Menos adultos">−</button><output data-valor>2</output><button type="button" data-mais aria-label="Mais adultos">+</button><input type="hidden" id="adultos" name="adultos" value="2"></div>
             </div>
-            <div><label for="criancas">Crianças</label>
-              <select id="criancas" name="criancas">
-                <option value="0" selected>sem crianças</option>
-                <option value="1">1 criança</option>
-                <option value="2">2 crianças</option>
-                <option value="3">3 crianças</option>
-                <option value="4">4 crianças</option>
-                <option value="5">5 crianças</option>
-              </select>
+            <div><span class="rotulo-form">Crianças</span>
+              <div class="contador" data-contador data-curto role="group" aria-label="Crianças" data-grupo="hospedes" data-grupo-max="6" data-min="0" data-max="5" data-rotulo="criança|crianças" data-zero="sem crianças"><button type="button" data-menos aria-label="Menos crianças">−</button><output data-valor>0</output><button type="button" data-mais aria-label="Mais crianças">+</button><input type="hidden" id="criancas" name="criancas" value="0"></div>
             </div>
           </div>
-          <p class="mini" style="margin:-6px 0 0">Cada apartamento acomoda no máximo 6 pessoas. Precisa de mais? Escolha quantos apartamentos abaixo.</p>
-          <div><label for="apartamentos">Quantos apartamentos</label>
-            <select id="apartamentos" name="apartamentos">
-              <option value="1" selected>1 apartamento</option>
-              <option value="2">2 apartamentos</option>
-              <option value="3">3 apartamentos</option>
-              <option value="4">4 apartamentos</option>
+          <p class="mini" style="margin:0">Cada quarto acomoda no máximo 6 pessoas. Precisa de mais? Escolha quantos quartos abaixo.</p>
+          <div><label for="quartos">Quantos quartos</label>
+            <select id="quartos" name="quartos">
+              <option value="1" selected>1 quarto</option>
+              <option value="2">2 quartos</option>
+              <option value="3">3 quartos</option>
+              <option value="4">4 quartos</option>
               <option value="5 ou mais">5 ou mais (grupo/excursão)</option>
             </select>
           </div>
@@ -173,10 +159,10 @@
               <button type="button" data-pronta="Quais são os horários de check-in e check-out?">Check-in e check-out</button>
               <button type="button" data-pronta="Quais são os horários das refeições no restaurante?">Refeições</button>
               <button type="button" data-pronta="Gostaria de um orçamento para grupo/excursão.">Grupo ou excursão</button>
-              <button type="button" data-pronta="O apartamento tem ar-condicionado e frigobar?">Itens do apartamento</button>
+              <button type="button" data-pronta="O quarto tem ar-condicionado e frigobar?">Itens do quarto</button>
               <button type="button" data-pronta="O hotel tem estacionamento para hóspedes?">Estacionamento</button>
             </div>
-            <textarea id="mensagem" name="mensagem" placeholder="Conte quantos apartamentos, quantas pessoas, se tem crianças e o que mais quiser perguntar..."></textarea>
+            <textarea id="mensagem" name="mensagem" placeholder="Conte quantos quartos, quantas pessoas, se tem crianças e o que mais quiser perguntar..."></textarea>
           </div>
 
           <div class="previa">
@@ -294,6 +280,6 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.9-1.6-.9-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=202612051901" defer></script>
+<script src="assets/js/main.js?v=202612051924" defer></script>
 </body>
 </html>

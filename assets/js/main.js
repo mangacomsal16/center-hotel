@@ -6,7 +6,7 @@
 
   /* ---- Configuração (mude aqui e vale no site todo) ---- */
   var ZAP = '5551993731024';          // WhatsApp de reservas — único telefone do hotel
-  var MAX_HOSPEDES = 6;               // o apartamento acomoda no máximo 6 pessoas
+  var MAX_HOSPEDES = 6;               // o quarto acomoda no máximo 6 pessoas
   var FIM_TEMPORADA_DIA = 28;         // a temporada vai até 28 de fevereiro
   var FIM_TEMPORADA_MES = 1;          // 0 = janeiro, 1 = fevereiro
 
@@ -34,6 +34,76 @@
   var HOJE = iso(hoje());
   var FIM  = iso(fimDaTemporada());   // última data de saída: 28 de fevereiro
   var FIM_ENTRADA = somaDias(FIM, -1); // última chegada, para caber ao menos uma diária
+
+  /* ---------- Contador de + e − ----------
+     Troca o <select> por dois botões e um número. O valor continua num
+     <input type="hidden"> com o mesmo name, então o resto do site (FormData,
+     a prévia do WhatsApp, a página de reservas) não muda nada.
+
+     Atributos no <div data-contador>:
+       data-min / data-max   limites deste contador
+       data-grupo            contadores que somados têm um teto comum
+       data-grupo-max        o teto do grupo (padrão: 6 hóspedes)
+       data-rotulo           "adulto|adultos"
+       data-zero             texto quando é 0 ("sem crianças")
+       data-curto            mostra só o número
+     --------------------------------------------------- */
+  function contadorCampo(c) { return $('input[name]', c); }
+  function contadorRaiz(c) { return c.closest('form, [data-contadores]') || document; }
+  function contadorTexto(c, n) {
+    if (n === 0 && c.dataset.zero) return c.dataset.zero;
+    var r = (c.dataset.rotulo || 'pessoa|pessoas').split('|');
+    return n + ' ' + (n === 1 ? r[0] : r[1]);
+  }
+  function contadorMax(c) {
+    var max = parseInt(c.dataset.max, 10);
+    if (isNaN(max)) max = 99;
+    if (c.dataset.grupo) {
+      var teto = parseInt(c.dataset.grupoMax, 10) || MAX_HOSPEDES, outros = 0;
+      $$('[data-contador][data-grupo="' + c.dataset.grupo + '"]', contadorRaiz(c))
+        .forEach(function (o) { if (o !== c) outros += parseInt(contadorCampo(o).value, 10) || 0; });
+      max = Math.min(max, teto - outros);
+    }
+    return max;
+  }
+  function desenharContador(c) {
+    var campo = contadorCampo(c);
+    var min = parseInt(c.dataset.min, 10) || 0;
+    var max = contadorMax(c);
+    var n = parseInt(campo.value, 10);
+    if (isNaN(n)) n = min;
+    n = Math.max(min, Math.min(max, n));
+    if (String(n) !== campo.value) campo.value = String(n);
+    var texto = contadorTexto(c, n);
+    var saida = $('[data-valor]', c);
+    saida.textContent = c.hasAttribute('data-curto') ? String(n) : texto;
+    saida.setAttribute('aria-label', texto);
+    saida.title = texto;
+    $('[data-menos]', c).disabled = n <= min;
+    $('[data-mais]', c).disabled = n >= max;
+  }
+  function ligarContadores(raiz) {
+    $$('[data-contador]', raiz || document).forEach(function (c) {
+      var campo = contadorCampo(c);
+      $$('[data-menos],[data-mais]', c).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var passo = b.hasAttribute('data-mais') ? 1 : -1;
+          var min = parseInt(c.dataset.min, 10) || 0;
+          var n = (parseInt(campo.value, 10) || 0) + passo;
+          n = Math.max(min, Math.min(contadorMax(c), n));
+          if (String(n) === campo.value) return;
+          campo.value = String(n);
+          campo.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+      /* qualquer mudança no valor redesenha o grupo todo: o teto de um
+         depende de quanto o outro já tem */
+      campo.addEventListener('change', function () {
+        $$('[data-contador]', contadorRaiz(c)).forEach(desenharContador);
+      });
+      desenharContador(c);
+    });
+  }
 
   /* ---------- Hóspedes (máx. 6, adultos + crianças) ---------- */
   function textoHospedes(a, c, idades) {
@@ -95,7 +165,7 @@
     window.open('https://wa.me/' + ZAP + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
   }
 
-  /* só os assuntos de reserva e orçamento pedem datas, hóspedes e apartamentos */
+  /* só os assuntos de reserva e orçamento pedem datas, hóspedes e quartos */
   function assuntoPedeDatas(form) {
     var sel = $('[name="assunto"]', form);
     if (!sel) return true;
@@ -152,7 +222,7 @@
     if (assuntoPedeDatas(form)) {
       L.push('• Período: ' + brDate(d.get('entrada')) + ' a ' + brDate(d.get('saida')));
       L.push('• Hóspedes: ' + textoHospedes(a, c, montarIdades(form)));
-      if (d.get('apartamentos')) L.push('• Apartamentos: ' + d.get('apartamentos'));
+      if (d.get('quartos')) L.push('• Quartos: ' + d.get('quartos'));
     }
     var m = (d.get('mensagem') || '').trim();
     if (m) { L.push(''); L.push(m); }
@@ -180,6 +250,7 @@
   }
   // o formulario navega sozinho (action="reservas.html" method="get"),
   // entao funciona mesmo se o JS falhar; aqui so preparamos datas e hospedes
+  ligarContadores(document);
   $$('[data-reserva]').forEach(prepararForm);
 
   /* ---------- Formulário de contato ---------- */

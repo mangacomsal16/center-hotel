@@ -18,7 +18,7 @@
       noite da virada; as demais entram na alta temporada.
    3. Carnaval: a tabela cobre 3 diárias; as demais entram na alta.
    4. Planeta Atlântida: pacote fechado de 2 diárias, mínimo de 2.
-   5. Apartamento sêxtuplo: valor de 5 pessoas ÷ 5 × 6.
+   5. Quarto sêxtuplo: valor de 5 pessoas ÷ 5 × 6.
    6. Criança com menos de 5 anos não paga diária.
 
    Tudo conferido célula a célula contra as tabelas impressas.
@@ -121,8 +121,8 @@
   }
 
   /* ---------- conta a estadia ---------- */
-  function calcular(entrada, saida, apto, regime, pagantes, apartamentos) {
-    apartamentos = apartamentos || 1;
+  function calcular(entrada, saida, apto, regime, pagantes, quartos) {
+    quartos = quartos || 1;
     var fora = {}, blocos = [], total = 0, noites = 0, d;
 
     if (!entrada || !saida || saida <= entrada) {
@@ -144,7 +144,7 @@
       var vEsp = diaria(especial, apto, regime, p);
       var vAlta = diaria('alta', apto, regime, p);
       if (!vEsp || !vAlta) {
-        return { noites: noites, blocos: [], total: 0, apartamentos: apartamentos,
+        return { noites: noites, blocos: [], total: 0, quartos: quartos,
                  especial: especial, minimo: cfg.minimo,
                  completo: false, semTarifa: [TEMPORADAS[especial].nome] };
       }
@@ -159,8 +159,8 @@
                                    noites: nAlta, diaria: vAlta, valor: nAlta * vAlta });
       total = valorPropria + nAlta * vAlta;
       return { noites: noites, noitesCobradas: n, especial: especial, minimo: cfg.minimo,
-               blocos: blocos, total: total * apartamentos,
-               apartamentos: apartamentos, completo: true, semTarifa: [] };
+               blocos: blocos, total: total * quartos,
+               quartos: quartos, completo: true, semTarifa: [] };
     }
 
     noites = 0;
@@ -181,8 +181,8 @@
       especial: null,
       minimo: 1,
       blocos: blocos,
-      total: total * apartamentos,
-      apartamentos: apartamentos,
+      total: total * quartos,
+      quartos: quartos,
       completo: semTarifa.length === 0 && total > 0,
       semTarifa: semTarifa.map(function (t) { return TEMPORADAS[t].nome; }),
     };

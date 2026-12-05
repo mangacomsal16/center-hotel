@@ -19,7 +19,7 @@ E acessar `http://localhost:8787`.
 ```
 index.html          Home: hero, barra de reservas, o hotel, acomodações,
                     estrutura, restaurante, localização, galeria, CTA
-acomodacoes.html    Apartamentos (casal, família, grupos)
+acomodacoes.html    Quartos (casal, família, grupos)
 estrutura.html      Piscinas, jogos, cinema, recreação, localização
 restaurante.html    Restaurante, buffet, bar, grupos
 contato.html        Formulário, telefones, e-mail e mapa
@@ -88,7 +88,7 @@ inteiro. O número e as regras de reserva ficam num lugar só, no topo de
 
 ```js
 var ZAP = '5551993731024';   // WhatsApp de reservas
-var MAX_HOSPEDES = 6;        // máximo de pessoas por apartamento
+var MAX_HOSPEDES = 6;        // máximo de pessoas por quarto
 var FIM_TEMPORADA_DIA = 28;  // temporada até 28 de fevereiro
 var FIM_TEMPORADA_MES = 1;   // 0 = janeiro, 1 = fevereiro
 ```
@@ -106,12 +106,12 @@ tudo escrito, começando por "Olá! Vim pelo site do Center Hotel". Não há env
   **28/02**, para caber pelo menos uma diária. A virada de ano é automática.
 - A saída é sempre depois da chegada.
 - Hóspedes separados em **adultos** e **crianças**, somando no máximo **6 por
-  apartamento**. As opções que estourariam o limite ficam desabilitadas sozinhas.
+  quarto**. As opções que estourariam o limite ficam desabilitadas sozinhas.
 - Na página de contato, **nome e e-mail são obrigatórios**.
 
 **Mensagens prontas:** na página de contato há botões ("Valor da diária",
 "Disponibilidade", "Check-in e check-out", "Refeições", "Grupo ou excursão", "Itens do
-apartamento", "Estacionamento") que acrescentam a pergunta na caixa de mensagem. Logo
+quarto", "Estacionamento") que acrescentam a pergunta na caixa de mensagem. Logo
 abaixo há uma **prévia ao vivo** do texto exato que vai para o WhatsApp. Para mudar,
 editar ou acrescentar botões, basta mexer no `data-pronta="..."` em `contato.html`.
 
@@ -119,9 +119,9 @@ editar ou acrescentar botões, basta mexer no `data-pronta="..."` em `contato.ht
 
 Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
 
-1. **Nomes e capacidades dos apartamentos** (`acomodacoes.html`) — foram usados
+1. **Nomes e capacidades dos quartos** (`acomodacoes.html`) — foram usados
    "Casal", "Família" e "Grupos"; ajuste para os nomes reais do hotel.
-2. **Itens do apartamento** (`acomodacoes.html`) — confirmar se há frigobar,
+2. **Itens do quarto** (`acomodacoes.html`) — confirmar se há frigobar,
    ar-condicionado e Wi-Fi para incluir na lista.
 3. **Check-in e check-out** e horário da recepção (`contato.html`).
 4. **Horários de café da manhã, almoço e jantar** (`restaurante.html`).
@@ -135,16 +135,16 @@ Os valores ficam na página `reservas.html`, no bloco **"Tabela completa de
 diárias 2026/27"**, cada um dentro de um `<span data-preco="...">`. São as cinco
 tabelas do tarifário impresso, transcritas como estão.
 
-A chave de cada valor é `temporada-apartamento-regime-pessoas`:
+A chave de cada valor é `temporada-quarto-regime-pessoas`:
 
 | Parte | Valores |
 |---|---|
 | temporada | `baixa`, `alta`, `reveillon`, `carnaval`, `planeta` |
-| apartamento | `standard`, `superior` |
+| quarto | `standard`, `superior` |
 | regime | `cafe`, `pensao` |
 | pessoas | `1` a `5` |
 
-Exemplo: `alta-superior-pensao-3` é a diária de alta temporada, apartamento
+Exemplo: `alta-superior-pensao-3` é a diária de alta temporada, quarto
 superior, pensão completa, três pessoas no quarto. Mais a chave solta `taxa`,
 para a taxa de reserva — em `0,00` ela não aparece no resumo.
 
@@ -186,10 +186,10 @@ divergência:
 - **Carnaval** cobra 3 noites na tarifa própria; as demais entram pela alta.
 - **Planeta Atlântida** é um pacote fechado de 2 diárias (o valor da tabela já é
   das duas noites), com mínimo de 2.
-- **Apartamento sêxtuplo**: valor de 5 pessoas ÷ 5 × 6.
+- **Quarto sêxtuplo**: valor de 5 pessoas ÷ 5 × 6.
 - **Réveillon com 1 pessoa** paga como 2. Isso não está escrito no tarifário, mas
   a linha de 1 pessoa é idêntica à de 2 em todas as colunas — saiu dos números.
-- **Crianças com menos de 5 anos não pagam.** Entram na lotação do apartamento,
+- **Crianças com menos de 5 anos não pagam.** Entram na lotação do quarto,
   que continua em 6 pessoas, mas ficam fora da diária. De 5 anos em diante,
   contam como pessoa. O limite fica em `IDADE_QUE_PAGA`, em `tarifario.js`.
 
@@ -206,6 +206,20 @@ var PACOTES = {
 
 `cobre` é quantas noites saem na tarifa própria, `minimo` as diárias mínimas da
 reserva e `bloco` marca o valor que já é de pacote fechado, não de uma noite.
+
+O calendário da página de reservas **bloqueia** as saídas que não chegam ao
+mínimo: escolhida a chegada, os dias que dariam uma estadia curta demais ficam
+desabilitados e aparece um aviso dizendo a partir de quando dá para sair. Quem
+chega pela barra da home com datas curtas tem a saída empurrada até o mínimo.
+
+### Contador de hóspedes
+
+Adultos e crianças são escolhidos num contador de + e −, não num `<select>`. O
+valor continua num `<input type="hidden">` com o mesmo `name`, então o resto do
+site não mudou. O componente fica em `assets/js/main.js` (procure por
+`data-contador`) e os limites vêm dos atributos do HTML: `data-min`, `data-max`,
+`data-grupo` e `data-grupo-max` (o teto de 6 hóspedes, somando adultos e
+crianças).
 
 `ferramentas/tarifas.py` guarda os 100 valores e roda essa conferência. Se o
 tarifário mudar, é só atualizar os números lá e rodar

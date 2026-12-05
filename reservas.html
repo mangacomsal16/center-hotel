@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612051901">
+<link rel="stylesheet" href="assets/css/style.css?v=202612051924">
 <noscript><style>.rev{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -94,6 +94,7 @@
           </div>
         </div>
         <div class="cal-meses"></div>
+        <p class="cal-aviso" data-cal-aviso hidden></p>
         <p class="mini" style="margin-top:18px">Clique na chegada e depois na saída. <button type="button" data-limpar style="border:0;background:none;padding:0;color:var(--azul);cursor:pointer;font:inherit;text-decoration:underline">Limpar datas</button></p>
       </div>
 
@@ -101,29 +102,15 @@
       <aside class="resumo rev">
         <h3>Sua reserva</h3>
 
-        <div class="resumo-campos">
+        <div class="resumo-campos" data-contadores>
           <div class="dupla" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div>
-              <label for="adultos" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Adultos</label>
-              <select id="adultos" name="adultos" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
-                <option value="1">1 adulto</option>
-                <option value="2" selected>2 adultos</option>
-                <option value="3">3 adultos</option>
-                <option value="4">4 adultos</option>
-                <option value="5">5 adultos</option>
-                <option value="6">6 adultos</option>
-              </select>
+              <span style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Adultos</span>
+              <div class="contador" data-contador data-curto role="group" aria-label="Adultos" data-grupo="hospedes" data-grupo-max="6" data-min="1" data-max="6" data-rotulo="adulto|adultos"><button type="button" data-menos aria-label="Menos adultos">−</button><output data-valor>2</output><button type="button" data-mais aria-label="Mais adultos">+</button><input type="hidden" id="adultos" name="adultos" value="2"></div>
             </div>
             <div>
-              <label for="criancas" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Crianças</label>
-              <select id="criancas" name="criancas" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
-                <option value="0" selected>sem crianças</option>
-                <option value="1">1 criança</option>
-                <option value="2">2 crianças</option>
-                <option value="3">3 crianças</option>
-                <option value="4">4 crianças</option>
-                <option value="5">5 crianças</option>
-              </select>
+              <span style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Crianças</span>
+              <div class="contador" data-contador data-curto role="group" aria-label="Crianças" data-grupo="hospedes" data-grupo-max="6" data-min="0" data-max="5" data-rotulo="criança|crianças" data-zero="sem crianças"><button type="button" data-menos aria-label="Menos crianças">−</button><output data-valor>0</output><button type="button" data-mais aria-label="Mais crianças">+</button><input type="hidden" id="criancas" name="criancas" value="0"></div>
             </div>
           </div>
           <div data-idades hidden>
@@ -132,7 +119,7 @@
           </div>
           <div class="dupla" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div>
-              <label for="apto" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Apartamento</label>
+              <label for="apto" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Quarto</label>
               <select id="apto" name="apto" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
                 <option value="standard" selected>Standard</option>
                 <option value="superior">Superior</option>
@@ -147,13 +134,13 @@
             </div>
           </div>
           <div>
-            <label for="apartamentos" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Apartamentos</label>
-            <select id="apartamentos" name="apartamentos" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
-              <option value="1" selected>1 apartamento</option>
-              <option value="2">2 apartamentos</option>
-              <option value="3">3 apartamentos</option>
-              <option value="4">4 apartamentos</option>
-              <option value="5">5 apartamentos</option>
+            <label for="quartos" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Quartos</label>
+            <select id="quartos" name="quartos" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
+              <option value="1" selected>1 quarto</option>
+              <option value="2">2 quartos</option>
+              <option value="3">3 quartos</option>
+              <option value="4">4 quartos</option>
+              <option value="5">5 quartos</option>
             </select>
           </div>
         </div>
@@ -161,7 +148,7 @@
         <div class="resumo-linha"><span>Período</span><span data-res="periodo">Escolha as datas</span></div>
         <div class="resumo-linha"><span>Noites</span><span data-res="noites">—</span></div>
         <div class="resumo-linha"><span>Hóspedes</span><span data-res="hospedes">2 adultos</span></div>
-        <div class="resumo-linha"><span>Apartamentos</span><span data-res="apartamentos">1 apartamento</span></div>
+        <div class="resumo-linha"><span>Quartos</span><span data-res="quartos">1 quarto</span></div>
         <div data-res="blocos"></div>
         <div class="resumo-linha" data-res="linha-taxa" hidden><span>Taxa de reserva</span><span data-res="taxa">—</span></div>
         <div class="resumo-total"><span>Total</span><b data-res="total">Sob consulta</b></div>
@@ -176,41 +163,16 @@
 
 <section class="secao secao--fim">
   <div class="wrap">
-    <div class="duas">
-      <div class="rev">
-        <h2>Como o valor é calculado</h2>
-        <p class="chamada">A diária é por apartamento e muda conforme a temporada, o tipo de apartamento, o regime de refeições e quantas pessoas ficam no quarto.</p>
-        <ul class="card-itens" style="margin-top:22px">
-          <li>Baixa e alta: noite a noite, cada uma na sua tarifa</li>
-          <li>Réveillon: tarifa própria em 1 diária, mínimo de 3 noites</li>
-          <li>Carnaval: tarifa própria em 3 diárias</li>
-          <li>Planeta Atlântida: pacote fechado de 2 diárias</li>
-          <li>As noites que passam disso entram pela alta temporada</li>
-          <li>Crianças com menos de 5 anos não pagam</li>
-          <li>6 pessoas no apartamento: valor de 5 ÷ 5 × 6</li>
-        </ul>
-        <p class="mini" style="margin-top:18px">Quem pernoita numa data especial tem a estadia cobrada pela tabela daquela data; as noites que sobram entram como alta temporada. O site faz essa conta sozinho — escolha as datas no calendário e o valor aparece.</p>
-
-        <h3 style="margin:34px 0 0">Temporadas 2026/27</h3>
-        <ul class="card-itens" style="margin-top:16px">
-          <li><b>Baixa temporada</b> — 30 de outubro a 22 de dezembro</li>
-          <li><b>Alta temporada</b> — 23 de dezembro a 28 de fevereiro</li>
-          <li><b>Réveillon</b> — 31 de dezembro</li>
-          <li><b>Planeta Atlântida</b> — 30 e 31 de janeiro</li>
-          <li><b>Carnaval</b> — 6 a 10 de fevereiro</li>
-        </ul>
-      </div>
-
-      <div class="rev">
-        <h2>Antes de reservar</h2>
-        <ul class="info-lista" style="margin-top:30px">
+    <div class="rev">
+      <h2>Antes de reservar</h2>
+        <ul class="info-lista info-lista--larga" style="margin-top:30px">
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
             <div><b>Temporada</b>O calendário vai até 28 de fevereiro, último dia da temporada do hotel.</div>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4M17 11.5a3 3 0 1 0-1.8-5.4M18 20c0-2.2-.8-3.8-2.2-4.7"/></svg>
-            <div><b>Hóspedes</b>Cada apartamento acomoda no máximo 6 pessoas. Para grupos maiores, escolha mais apartamentos. No réveillon, a diária mínima é de 2 pessoas e a reserva mínima é de 3 noites.</div>
+            <div><b>Hóspedes</b>Cada quarto acomoda no máximo 6 pessoas. Para grupos maiores, escolha mais quartos. No réveillon, a diária mínima é de 2 pessoas e a reserva mínima é de 3 noites.</div>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2Z"/></svg>
@@ -222,7 +184,6 @@
             <!-- NOTA AO HOTEL: assim que tiver os horários, troque esta linha --></div>
           </li>
         </ul>
-      </div>
     </div>
 
     <!-- ===================================================================
@@ -230,13 +191,13 @@
          Cada valor fica num <span data-preco="temporada-apto-regime-pessoas">.
          Para mudar um preço, basta trocar o número aqui.
          Para passar a editar pelo Wix, preencha o CLIENT_ID em
-         assets/js/precos.js?v=202612051901: os mesmos nomes de chave valem lá.
-         As datas de cada temporada ficam em assets/js/tarifario.js?v=202612051901.
+         assets/js/precos.js?v=202612051924: os mesmos nomes de chave valem lá.
+         As datas de cada temporada ficam em assets/js/tarifario.js?v=202612051924.
          =================================================================== -->
     <details class="tarifario rev">
       <summary>Tabela completa de diárias 2026/27</summary>
       <div class="tarifario-corpo">
-        <p class="mini">Valores por apartamento. Quem pernoita numa data especial tem a estadia cobrada pela tabela daquela data: o réveillon cobre 1 diária e pede no mínimo 3 noites, o carnaval cobre 3 diárias e o Planeta é um pacote de 2. As noites que passam disso entram pela alta temporada. Crianças com menos de 5 anos não entram na conta.</p>
+        <p class="mini">Valores por quarto. Quem pernoita numa data especial tem a estadia cobrada pela tabela daquela data: o réveillon cobre 1 diária e pede no mínimo 3 noites, o carnaval cobre 3 diárias e o Planeta é um pacote de 2. As noites que passam disso entram pela alta temporada. Crianças com menos de 5 anos não entram na conta.</p>
         <h4 style="margin:30px 0 10px">Baixa temporada <span class="mini" style="font-weight:400">— 30/10 a 22/12, valor de 1 diária</span></h4>
         <table class="tabela-precos">
           <thead><tr><th>Pessoas</th><th>Standard café da manhã</th><th>Standard pensão completa</th><th>Superior café da manhã</th><th>Superior pensão completa</th></tr></thead>
@@ -353,9 +314,9 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.9-1.6-.9-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=202612051901" defer></script>
-<script src="assets/js/tarifario.js?v=202612051901" defer></script>
-<script src="assets/js/reservas.js?v=202612051901" defer></script>
-<script type="module" src="assets/js/precos.js?v=202612051901"></script>
+<script src="assets/js/main.js?v=202612051924" defer></script>
+<script src="assets/js/tarifario.js?v=202612051924" defer></script>
+<script src="assets/js/reservas.js?v=202612051924" defer></script>
+<script type="module" src="assets/js/precos.js?v=202612051924"></script>
 </body>
 </html>

@@ -42,9 +42,44 @@
 
   var paginaMes = 0;                       // índice do 1º mês mostrado
   var entrada = null, saida = null;        // ISO ou null
+  var ISO_FIM = iso(FIM);
+
+  /* ---------- Mínimo de diárias das datas especiais ----------
+     O réveillon pede 3 noites e o Planeta 2. Depois de escolher a chegada,
+     as saídas que não chegam nesse mínimo ficam bloqueadas no calendário. */
+  var bloqueio = null;                     // { datas, nome, minimo, primeira }
+  function calcularBloqueio() {
+    bloqueio = null;
+    var T = window.Tarifario;
+    if (!entrada || saida || !T || !T.minimoDeNoites) return;
+    var datas = [], nome = '', minimo = 0, v = somaDiasIso(entrada, 1);
+    while (v <= ISO_FIM) {
+      var m = T.minimoDeNoites(entrada, v);
+      if (noites(entrada, v) < m) {
+        datas.push(v);
+        minimo = m;
+        nome = T.nomeTemporada(T.especialDaEstadia(entrada, v));
+      }
+      v = somaDiasIso(v, 1);
+    }
+    if (datas.length) {
+      bloqueio = { datas: datas, nome: nome, minimo: minimo,
+                   primeira: somaDiasIso(datas[datas.length - 1], 1) };
+    }
+  }
+  function somaDiasIso(v, n) { var d = doIso(v); d.setDate(d.getDate() + n); return iso(d); }
 
   /* ---------- Desenha o calendário ---------- */
   function desenhar() {
+    calcularBloqueio();
+    var nota = $('[data-cal-aviso]', cal);
+    if (nota) {
+      nota.hidden = !bloqueio;
+      if (bloqueio) {
+        nota.textContent = bloqueio.nome + ' pede no mínimo ' + bloqueio.minimo +
+          ' diárias — a saída só pode ser a partir de ' + br(bloqueio.primeira) + '.';
+      }
+    }
     var caixa = $('.cal-meses', cal);
     caixa.innerHTML = '';
     var quantos = window.matchMedia('(max-width:720px)').matches ? 1 : 2;
@@ -81,7 +116,9 @@
       b.type = 'button';
       b.textContent = d;
       b.dataset.dia = val;
-      b.disabled = dia < INICIO || dia > FIM;
+      var vetado = !!(bloqueio && bloqueio.datas.indexOf(val) > -1);
+      b.disabled = dia < INICIO || dia > FIM || vetado;
+      if (vetado) b.title = bloqueio.nome + ': mínimo de ' + bloqueio.minimo + ' diárias';
       if (!b.disabled) {
         if (val === entrada || val === saida) b.classList.add('ponta');
         else if (entrada && saida && val > entrada && val < saida) b.classList.add('faixa');
@@ -193,7 +230,7 @@
   function atualizar() {
     var g = limitar();
     var idades = montarIdades();
-    var aptos = parseInt(($('[name="apartamentos"]') || {}).value, 10) || 1;
+    var aptos = parseInt(($('[name="quartos"]') || {}).value, 10) || 1;
     var apto = ($('[name="apto"]') || {}).value || 'standard';
     var regime = ($('[name="regime"]') || {}).value || 'cafe';
     var taxa = preco('taxa');
@@ -207,8 +244,6 @@
       : { noites: 0, blocos: [], total: 0, completo: false, semTarifa: [] };
     var n = conta.noites;
     var total = conta.total + (conta.completo ? taxa : 0);
-    /* datas especiais pedem um mínimo de diárias (réveillon: 3) */
-    var minimoFalta = !!(conta.completo && conta.especial && conta.noitesCobradas > n);
 
     $('[data-res="periodo"]').textContent = (entrada && saida)
       ? br(entrada) + ' a ' + br(saida)
@@ -216,8 +251,8 @@
     $('[data-res="noites"]').textContent = n ? n + (n === 1 ? ' noite' : ' noites') : '—';
     $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c, idades)
       + (naoPagam > 0 ? ' · ' + pagam + (pagam === 1 ? ' paga' : ' pagam') : '');
-    $('[data-res="apartamentos"]').textContent =
-      aptos + (aptos === 1 ? ' apartamento ' : ' apartamentos ') + ROTULO_APTO[apto] +
+    $('[data-res="quartos"]').textContent =
+      aptos + (aptos === 1 ? ' quarto ' : ' quartos ') + ROTULO_APTO[apto] +
       ', ' + ROTULO_REGIME[regime];
 
     /* uma linha por temporada que a estadia atravessa */
@@ -242,14 +277,8 @@
       ' não há tarifa publicada. Envie as datas e a recepção responde com o valor.';
     else if (!conta.completo) aviso.textContent =
       'Os valores da temporada ainda não estão publicados. Envie as datas e a recepção responde com o orçamento.';
-    else if (minimoFalta) aviso.textContent =
-      conta.blocos[0].nome + ' tem mínimo de ' + conta.minimo + ' diárias. ' +
-      'O valor acima é de ' + conta.noitesCobradas + ' noites' +
-      (aptos > 1 ? ' em ' + aptos + ' apartamentos' : '') +
-      (taxa > 0 ? ', já com a taxa de reserva' : '') +
-      '. Se quiser, estenda a estadia no calendário.';
     else aviso.textContent = 'Valor para ' + n + (n === 1 ? ' noite' : ' noites') +
-      (aptos > 1 ? ' em ' + aptos + ' apartamentos' : '') +
+      (aptos > 1 ? ' em ' + aptos + ' quartos' : '') +
       (taxa > 0 ? ', já com a taxa de reserva' : '') + '. A confirmação é feita pela recepção.';
 
     var btn = $('[data-res="enviar"]');
@@ -260,16 +289,13 @@
       L.push('• Saída: ' + br(saida));
       if (n) L.push('• Noites: ' + n);
       L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades));
-      L.push('• Apartamentos: ' + aptos + ' ' + ROTULO_APTO[apto] + ', ' + ROTULO_REGIME[regime]);
+      L.push('• Quartos: ' + aptos + ' ' + ROTULO_APTO[apto] + ', ' + ROTULO_REGIME[regime]);
       if (conta.completo) {
         L.push('');
         conta.blocos.forEach(function (b) {
           L.push('• ' + b.nome + ': ' + b.noites + (b.noites === 1 ? ' noite' : ' noites') +
                  ' — ' + moeda(b.valor * aptos));
         });
-        if (minimoFalta) L.push('• Mínimo de ' + conta.minimo + ' diárias no ' +
-                                conta.blocos[0].nome.toLowerCase() +
-                                ' (cobradas ' + conta.noitesCobradas + ' noites)');
         if (taxa > 0) L.push('• Taxa de reserva: ' + moeda(taxa));
         L.push('');
         L.push('Valor estimado pelo site: ' + moeda(total));
@@ -288,10 +314,25 @@
     var e = q.get('entrada'), s = q.get('saida');
     if (e && /^\d{4}-\d{2}-\d{2}$/.test(e) && doIso(e) >= INICIO && doIso(e) <= FIM) entrada = e;
     if (entrada && s && /^\d{4}-\d{2}-\d{2}$/.test(s) && s > entrada && doIso(s) <= FIM) saida = s;
-    var a = $('[name="adultos"]'), c = $('[name="criancas"]'), ap = $('[name="apartamentos"]');
-    if (q.get('adultos') && a) a.value = q.get('adultos');
-    if (q.get('criancas') && c) c.value = q.get('criancas');
-    if (q.get('apartamentos') && ap) ap.value = q.get('apartamentos');
+    /* se a estadia não chega ao mínimo da data especial, empurra a saída */
+    var T0 = window.Tarifario;
+    if (entrada && saida && T0 && T0.minimoDeNoites) {
+      var guarda = 0;
+      while (noites(entrada, saida) < T0.minimoDeNoites(entrada, saida) && saida < ISO_FIM && guarda++ < 40) {
+        saida = somaDiasIso(saida, 1);
+      }
+      if (noites(entrada, saida) < T0.minimoDeNoites(entrada, saida)) saida = null;
+    }
+    var a = $('[name="adultos"]'), c = $('[name="criancas"]'), ap = $('[name="quartos"]');
+    /* avisa o contador (e quem mais ouvir) que o valor mudou */
+    function porValor(campo, v) {
+      if (!campo || !v) return;
+      campo.value = v;
+      campo.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    porValor(a, q.get('adultos'));
+    porValor(c, q.get('criancas'));
+    porValor(ap, q.get('quartos'));
     if (entrada) {
       var m = doIso(entrada);
       mesesTemporada.forEach(function (mm, i) {
@@ -300,7 +341,7 @@
     }
   })();
 
-  $$('[name="adultos"],[name="criancas"],[name="apartamentos"],[name="apto"],[name="regime"]').forEach(function (s) {
+  $$('[name="adultos"],[name="criancas"],[name="quartos"],[name="apto"],[name="regime"]').forEach(function (s) {
     s.addEventListener('change', atualizar);
   });
   $('[data-limpar]').addEventListener('click', function () {
