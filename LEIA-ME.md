@@ -106,11 +106,18 @@ tudo escrito, começando por "Olá! Vim pelo site do Center Hotel". Não há env
   **28/02**, para caber pelo menos uma diária. A virada de ano é automática.
 - A saída é sempre depois da chegada.
 - Hóspedes separados em **adultos** e **crianças**, somando no máximo **6 por
-  quarto**. As opções que estourariam o limite ficam desabilitadas sozinhas.
+  quarto**. O botão de **+** trava sozinho quando o quarto enche.
+- **Cada quarto tem a sua gente.** Na página de reservas, acrescentar um quarto
+  acrescenta um bloco de adultos e crianças só dele — então dois quartos cabem
+  12 pessoas, três cabem 18, e dá para dizer quem fica em cada um. O valor é
+  calculado quarto a quarto e somado. Na página de contato, onde o pedido é
+  mais solto, o teto de hóspedes só acompanha o número de quartos.
+- **Check-in a partir das 14h, check-out até as 12h**, com antecipação ou
+  extensão mediante valor adicional.
 - Na página de contato, **nome e e-mail são obrigatórios**.
 
 **Mensagens prontas:** na página de contato há botões ("Valor da diária",
-"Disponibilidade", "Check-in e check-out", "Refeições", "Grupo ou excursão", "Itens do
+"Disponibilidade", "Antecipar check-in", "Refeições", "Grupo ou excursão", "Itens do
 quarto", "Estacionamento") que acrescentam a pergunta na caixa de mensagem. Logo
 abaixo há uma **prévia ao vivo** do texto exato que vai para o WhatsApp. Para mudar,
 editar ou acrescentar botões, basta mexer no `data-pronta="..."` em `contato.html`.
@@ -123,10 +130,9 @@ Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
    "Casal", "Família" e "Grupos"; ajuste para os nomes reais do hotel.
 2. **Itens do quarto** (`acomodacoes.html`) — confirmar se há frigobar,
    ar-condicionado e Wi-Fi para incluir na lista.
-3. **Check-in e check-out** e horário da recepção (`contato.html`).
-4. **Horários de café da manhã, almoço e jantar** (`restaurante.html`).
-5. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
-6. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps registra
+3. **Horários de café da manhã, almoço e jantar** (`estrutura.html`).
+4. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
+5. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps registra
    "R. Edith Lurdes, 288". O site usa a grafia do cartão — vale conferir qual é a oficial.
 
 ## Preços

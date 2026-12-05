@@ -115,14 +115,42 @@
     }
     return t;
   }
+  /* o teto de hóspedes acompanha quantos quartos a pessoa pediu:
+     cada quarto acomoda 6, então 2 quartos abrem espaço para 12 */
+  function ajustarTetoHospedes(form) {
+    var campo = $('[name="quartos"]', form);
+    if (!campo) return;
+    var teto = tetoDoForm(form);
+    var contadores = $$('[data-contador][data-grupo="hospedes"]', form);
+    /* de trás para a frente: diminuindo o número de quartos, quem cede
+       lugar são as crianças, não os adultos */
+    contadores.slice().reverse().forEach(function (c) {
+      /* o teto deste contador é o do grupo menos o mínimo dos outros:
+         sempre tem de caber pelo menos um adulto */
+      var outros = 0;
+      contadores.forEach(function (o) { if (o !== c) outros += parseInt(o.dataset.min, 10) || 0; });
+      c.dataset.grupoMax = String(teto);
+      c.dataset.max = String(teto - outros);
+      desenharContador(c);
+    });
+  }
+
+  function tetoDoForm(form) {
+    var campo = $('[name="quartos"]', form);
+    var quartos = campo ? Math.max(1, parseInt(campo.value, 10) || 1) : 1;
+    return MAX_HOSPEDES * quartos;
+  }
   function limitarHospedes(form) {
     var A = $('[name="adultos"]', form), C = $('[name="criancas"]', form);
     if (!A || !C) return;
+    var teto = tetoDoForm(form);
     var a = parseInt(A.value, 10) || 1;
     var c = parseInt(C.value, 10) || 0;
-    if (a + c > MAX_HOSPEDES) { c = Math.max(0, MAX_HOSPEDES - a); C.value = String(c); }
-    $$('option', C).forEach(function (o) { o.disabled = (a + (parseInt(o.value, 10) || 0)) > MAX_HOSPEDES; });
-    $$('option', A).forEach(function (o) { o.disabled = ((parseInt(o.value, 10) || 0) + c) > MAX_HOSPEDES; });
+    if (a + c > teto) {
+      c = Math.max(0, teto - a);
+      C.value = String(c);
+      $$('[data-contador]', form).forEach(desenharContador);
+    }
   }
 
   /* ---------- Prepara todo formulário (datas + hóspedes) ---------- */
@@ -154,10 +182,17 @@
         atualizarPrevia();
       });
     }
+    ajustarTetoHospedes(form);
     limitarHospedes(form);
     $$('[name="adultos"],[name="criancas"]', form).forEach(function (s) {
       s.addEventListener('change', function () { limitarHospedes(form); atualizarPrevia(); });
     });
+    var campoQuartos = $('[name="quartos"]', form);
+    if (campoQuartos) {
+      campoQuartos.addEventListener('change', function () {
+        ajustarTetoHospedes(form); atualizarPrevia();
+      });
+    }
   }
 
   /* ---------- Mensagens prontas para o WhatsApp ---------- */
@@ -250,6 +285,9 @@
   }
   // o formulario navega sozinho (action="reservas.html" method="get"),
   // entao funciona mesmo se o JS falhar; aqui so preparamos datas e hospedes
+  /* a página de reservas cria contadores novos quando o hóspede
+     acrescenta um quarto; por isso o componente fica exposto */
+  window.Contadores = { ligar: ligarContadores, desenhar: desenharContador };
   ligarContadores(document);
   $$('[data-reserva]').forEach(prepararForm);
 

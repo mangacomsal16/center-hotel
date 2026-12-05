@@ -690,3 +690,23 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   background:var(--azul-suave); color:var(--grafite); font-size:.86rem;
 }
 .cal-aviso[hidden]{ display:none; }
+
+/* ---------- Hóspedes quarto a quarto (página de reservas) ---------- */
+.quartos-hospedes{ display:grid; gap:12px; }
+.quarto-bloco{
+  border:1px solid var(--linha); background:var(--azul-suave); padding:13px 14px;
+}
+.quarto-titulo{
+  display:block; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--azul-escuro); font-weight:700; margin-bottom:11px;
+}
+.quarto-pessoas{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.rotulo-mini{
+  display:block; font-size:.64rem; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--cinza); font-weight:600; margin-bottom:5px;
+}
+.quarto-bloco .contador{ padding:4px; }
+.quarto-bloco .contador button{ width:32px; height:32px; }
+.quarto-bloco .contador output{ font-size:.9rem; }
+/* um quarto só: sem moldura, igual aos outros campos do painel */
+.quartos-hospedes--um .quarto-bloco{ border:0; background:none; padding:0; }

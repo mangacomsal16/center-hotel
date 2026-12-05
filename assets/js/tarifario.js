@@ -188,6 +188,40 @@
     };
   }
 
+  /* ---------- vários quartos, cada um com a sua gente ----------
+     Recebe uma lista com o número de pagantes de cada quarto e soma. Como
+     as datas, o tipo de quarto e o regime são os mesmos para todos, os
+     blocos de temporada saem iguais — só o valor muda. */
+  function calcularVarios(entrada, saida, apto, regime, pagantesPorQuarto) {
+    var lista = (pagantesPorQuarto && pagantesPorQuarto.length) ? pagantesPorQuarto : [0];
+    var base = null, total = 0, blocos = [], fora = {}, completo = true;
+    lista.forEach(function (p) {
+      var r = calcular(entrada, saida, apto, regime, p, 1);
+      if (!base) {
+        base = r;
+        blocos = r.blocos.map(function (b) {
+          return { temporada: b.temporada, nome: b.nome, noites: b.noites, valor: b.valor };
+        });
+      } else {
+        r.blocos.forEach(function (b, i) { if (blocos[i]) blocos[i].valor += b.valor; });
+      }
+      total += r.total;
+      if (!r.completo) completo = false;
+      (r.semTarifa || []).forEach(function (n) { fora[n] = true; });
+    });
+    return {
+      noites: base.noites,
+      noitesCobradas: base.noitesCobradas,
+      especial: base.especial,
+      minimo: base.minimo,
+      blocos: blocos,
+      total: total,
+      quartos: lista.length,
+      completo: completo,
+      semTarifa: Object.keys(fora),
+    };
+  }
+
   /* quantas pessoas entram na conta: adultos + crianças de 5 anos ou mais */
   function pagantes(adultos, idades) {
     var n = adultos || 0;
@@ -197,6 +231,7 @@
 
   global.Tarifario = {
     calcular: calcular,
+    calcularVarios: calcularVarios,
     pagantes: pagantes,
     idadeQuePaga: IDADE_QUE_PAGA,
     diaria: diaria,

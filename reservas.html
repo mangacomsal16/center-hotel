@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612051924">
+<link rel="stylesheet" href="assets/css/style.css?v=202612051946">
 <noscript><style>.rev{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -105,21 +105,7 @@
         <div class="resumo-campos" data-contadores>
           <div class="dupla" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div>
-              <span style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Adultos</span>
-              <div class="contador" data-contador data-curto role="group" aria-label="Adultos" data-grupo="hospedes" data-grupo-max="6" data-min="1" data-max="6" data-rotulo="adulto|adultos"><button type="button" data-menos aria-label="Menos adultos">−</button><output data-valor>2</output><button type="button" data-mais aria-label="Mais adultos">+</button><input type="hidden" id="adultos" name="adultos" value="2"></div>
-            </div>
-            <div>
-              <span style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Crianças</span>
-              <div class="contador" data-contador data-curto role="group" aria-label="Crianças" data-grupo="hospedes" data-grupo-max="6" data-min="0" data-max="5" data-rotulo="criança|crianças" data-zero="sem crianças"><button type="button" data-menos aria-label="Menos crianças">−</button><output data-valor>0</output><button type="button" data-mais aria-label="Mais crianças">+</button><input type="hidden" id="criancas" name="criancas" value="0"></div>
-            </div>
-          </div>
-          <div data-idades hidden>
-            <label style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:8px">Idade das crianças</label>
-            <div class="idades"></div>
-          </div>
-          <div class="dupla" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-            <div>
-              <label for="apto" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Quarto</label>
+              <label for="apto" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Tipo de quarto</label>
               <select id="apto" name="apto" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
                 <option value="standard" selected>Standard</option>
                 <option value="superior">Superior</option>
@@ -134,21 +120,18 @@
             </div>
           </div>
           <div>
-            <label for="quartos" style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Quartos</label>
-            <select id="quartos" name="quartos" style="width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:2px;font-family:inherit;font-size:.92rem;background:#fff">
-              <option value="1" selected>1 quarto</option>
-              <option value="2">2 quartos</option>
-              <option value="3">3 quartos</option>
-              <option value="4">4 quartos</option>
-              <option value="5">5 quartos</option>
-            </select>
+            <span style="display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:600;margin-bottom:6px">Quantos quartos</span>
+            <div class="contador" data-contador data-curto role="group" aria-label="Quantos quartos" data-min="1" data-max="5" data-rotulo="quarto|quartos"><button type="button" data-menos aria-label="Menos quartos">−</button><output data-valor>1</output><button type="button" data-mais aria-label="Mais quartos">+</button><input type="hidden" id="quartos" name="quartos" value="1"></div>
           </div>
+          <!-- um bloco de hóspedes por quarto, montado por assets/js/reservas.js?v=202612051946 -->
+          <div class="quartos-hospedes" data-quartos-hospedes></div>
         </div>
 
         <div class="resumo-linha"><span>Período</span><span data-res="periodo">Escolha as datas</span></div>
         <div class="resumo-linha"><span>Noites</span><span data-res="noites">—</span></div>
         <div class="resumo-linha"><span>Hóspedes</span><span data-res="hospedes">2 adultos</span></div>
         <div class="resumo-linha"><span>Quartos</span><span data-res="quartos">1 quarto</span></div>
+        <div data-res="quartos-detalhe"></div>
         <div data-res="blocos"></div>
         <div class="resumo-linha" data-res="linha-taxa" hidden><span>Taxa de reserva</span><span data-res="taxa">—</span></div>
         <div class="resumo-total"><span>Total</span><b data-res="total">Sob consulta</b></div>
@@ -180,8 +163,7 @@
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
-            <div><b>Check-in e check-out</b>Horários informados pela recepção na confirmação.
-            <!-- NOTA AO HOTEL: assim que tiver os horários, troque esta linha --></div>
+            <div><b>Check-in e check-out</b>Check-in a partir das <b>14h</b> e check-out até as <b>12h</b>. Dá para antecipar a chegada ou estender a saída com valor adicional — combine com a recepção.</div>
           </li>
         </ul>
     </div>
@@ -191,8 +173,8 @@
          Cada valor fica num <span data-preco="temporada-apto-regime-pessoas">.
          Para mudar um preço, basta trocar o número aqui.
          Para passar a editar pelo Wix, preencha o CLIENT_ID em
-         assets/js/precos.js?v=202612051924: os mesmos nomes de chave valem lá.
-         As datas de cada temporada ficam em assets/js/tarifario.js?v=202612051924.
+         assets/js/precos.js?v=202612051946: os mesmos nomes de chave valem lá.
+         As datas de cada temporada ficam em assets/js/tarifario.js?v=202612051946.
          =================================================================== -->
     <details class="tarifario rev">
       <summary>Tabela completa de diárias 2026/27</summary>
@@ -314,9 +296,9 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.9-1.6-.9-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=202612051924" defer></script>
-<script src="assets/js/tarifario.js?v=202612051924" defer></script>
-<script src="assets/js/reservas.js?v=202612051924" defer></script>
-<script type="module" src="assets/js/precos.js?v=202612051924"></script>
+<script src="assets/js/main.js?v=202612051946" defer></script>
+<script src="assets/js/tarifario.js?v=202612051946" defer></script>
+<script src="assets/js/reservas.js?v=202612051946" defer></script>
+<script type="module" src="assets/js/precos.js?v=202612051946"></script>
 </body>
 </html>

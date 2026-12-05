@@ -156,15 +156,12 @@
     return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
   }
 
-  /* ---------- Hóspedes ---------- */
-  function limitar() {
-    var A = $('[name="adultos"]'), C = $('[name="criancas"]');
-    var a = parseInt(A.value, 10) || 1, c = parseInt(C.value, 10) || 0;
-    if (a + c > MAX_HOSPEDES) { c = Math.max(0, MAX_HOSPEDES - a); C.value = String(c); }
-    $$('option', C).forEach(function (o) { o.disabled = (a + (parseInt(o.value, 10) || 0)) > MAX_HOSPEDES; });
-    $$('option', A).forEach(function (o) { o.disabled = ((parseInt(o.value, 10) || 0) + c) > MAX_HOSPEDES; });
-    return { a: a, c: c };
-  }
+  /* ---------- Hóspedes, quarto a quarto ----------
+     Cada quarto tem os seus adultos e as suas crianças, com teto de 6
+     pessoas por quarto. Acrescentar um quarto acrescenta um bloco destes,
+     então quanto mais quartos, mais gente cabe na reserva. */
+  var MAX_QUARTOS = 5;
+
   function textoHospedes(a, c, idades) {
     var t = a + (a === 1 ? ' adulto' : ' adultos');
     if (c > 0) {
@@ -173,45 +170,105 @@
     }
     return t;
   }
-
-  /* ---------- Idade das crianças ---------- */
   function rotuloIdade(v) {
     v = parseInt(v, 10);
     return v === 0 ? 'menos de 1 ano' : v + (v === 1 ? ' ano' : ' anos');
   }
-  function montarIdades() {
-    var caixa = $('[data-idades]');
-    if (!caixa) return [];
-    var grade = $('.idades', caixa);
-    var c = parseInt($('[name="criancas"]').value, 10) || 0;
-    caixa.hidden = c === 0;
-    if (grade.children.length !== c) {
-      var antigos = $$('[data-idade]', grade).map(function (s) { return s.value; });
-      grade.innerHTML = '';
-      for (var i = 0; i < c; i++) {
-        var bloco = document.createElement('div');
-        var lab = document.createElement('label');
-        lab.setAttribute('for', 'idade' + i);
-        lab.textContent = (i + 1) + 'ª criança';
-        var sel = document.createElement('select');
-        sel.id = 'idade' + i;
-        sel.name = 'idade' + i;
-        sel.setAttribute('data-idade', '');
-        for (var j = 0; j <= 17; j++) {
-          var op = document.createElement('option');
-          op.value = j;
-          op.textContent = rotuloIdade(j);
-          sel.appendChild(op);
-        }
-        sel.value = antigos[i] !== undefined ? antigos[i] : '6';
-        sel.addEventListener('change', atualizar);
-        bloco.appendChild(lab); bloco.appendChild(sel); grade.appendChild(bloco);
-      }
-    }
-    return $$('[data-idade]', grade).map(function (s) { return rotuloIdade(s.value); });
+
+  function quantosQuartos() {
+    var campo = $('[name="quartos"]');
+    var n = parseInt(campo ? campo.value : 1, 10) || 1;
+    return Math.max(1, Math.min(MAX_QUARTOS, n));
   }
-  function idadesCruas() {
-    return $$('[data-idade]').map(function (s) { return parseInt(s.value, 10); });
+
+  function campoContador(rotulo, nome, valor, minimo, maximo, plural) {
+    var p = plural.split('|')[1];
+    return '<div><span class="rotulo-mini">' + rotulo + '</span>' +
+      '<div class="contador" data-contador data-curto role="group" aria-label="' + rotulo + '"' +
+      ' data-grupo="hospedes" data-grupo-max="' + MAX_HOSPEDES + '"' +
+      ' data-min="' + minimo + '" data-max="' + maximo + '" data-rotulo="' + plural + '">' +
+      '<button type="button" data-menos aria-label="Menos ' + p + '">\u2212</button>' +
+      '<output data-valor>' + valor + '</output>' +
+      '<button type="button" data-mais aria-label="Mais ' + p + '">+</button>' +
+      '<input type="hidden" name="' + nome + '" value="' + valor + '">' +
+      '</div></div>';
+  }
+
+  function blocoQuarto(i) {
+    var d = document.createElement('div');
+    d.className = 'quarto-bloco';
+    d.setAttribute('data-quarto', String(i));
+    d.setAttribute('data-contadores', '');     /* o teto de 6 vale dentro do quarto */
+    d.innerHTML =
+      '<span class="quarto-titulo"></span>' +
+      '<div class="quarto-pessoas">' +
+        campoContador('Adultos', 'adultos' + i, 2, 1, MAX_HOSPEDES, 'adulto|adultos') +
+        campoContador('Crianças', 'criancas' + i, 0, 0, MAX_HOSPEDES - 1, 'criança|crianças') +
+      '</div>' +
+      '<div data-idades hidden style="margin-top:12px">' +
+        '<span class="rotulo-mini">Idade das crianças</span>' +
+        '<div class="idades"></div>' +
+      '</div>';
+    if (window.Contadores) window.Contadores.ligar(d);
+    return d;
+  }
+
+  function montarIdadesQuarto(bloco, i) {
+    var caixa = $('[data-idades]', bloco);
+    var grade = $('.idades', caixa);
+    var c = parseInt(($('[name="criancas' + i + '"]', bloco) || {}).value, 10) || 0;
+    caixa.hidden = c === 0;
+    if (grade.children.length === c) return;
+    var antigos = $$('[data-idade]', grade).map(function (sel) { return sel.value; });
+    grade.innerHTML = '';
+    for (var k = 0; k < c; k++) {
+      var item = document.createElement('div');
+      var lab = document.createElement('label');
+      lab.setAttribute('for', 'idade-' + i + '-' + k);
+      lab.textContent = (k + 1) + 'ª criança';
+      var sel = document.createElement('select');
+      sel.id = 'idade-' + i + '-' + k;
+      sel.name = 'idade-' + i + '-' + k;
+      sel.setAttribute('data-idade', '');
+      for (var j = 0; j <= 17; j++) {
+        var op = document.createElement('option');
+        op.value = j;
+        op.textContent = rotuloIdade(j);
+        sel.appendChild(op);
+      }
+      sel.value = antigos[k] !== undefined ? antigos[k] : '6';
+      item.appendChild(lab); item.appendChild(sel); grade.appendChild(item);
+    }
+  }
+
+  /* cria ou tira blocos até bater com o contador de quartos */
+  function montarQuartos() {
+    var caixa = $('[data-quartos-hospedes]');
+    if (!caixa) return;
+    var n = quantosQuartos();
+    while (caixa.children.length > n) caixa.removeChild(caixa.lastElementChild);
+    while (caixa.children.length < n) caixa.appendChild(blocoQuarto(caixa.children.length));
+    caixa.classList.toggle('quartos-hospedes--um', n === 1);
+    $$('[data-quarto]', caixa).forEach(function (bloco, i) {
+      var titulo = $('.quarto-titulo', bloco);
+      titulo.textContent = 'Quarto ' + (i + 1);
+      titulo.hidden = n === 1;
+      montarIdadesQuarto(bloco, i);
+    });
+  }
+
+  /* o que há em cada quarto, na ordem */
+  function estadoQuartos() {
+    return $$('[data-quarto]').map(function (bloco, i) {
+      return {
+        a: parseInt(($('[name="adultos' + i + '"]', bloco) || {}).value, 10) || 1,
+        c: parseInt(($('[name="criancas' + i + '"]', bloco) || {}).value, 10) || 0,
+        idades: $$('[data-idade]', bloco).map(function (sel) { return parseInt(sel.value, 10); }),
+      };
+    });
+  }
+  function textoQuarto(q) {
+    return textoHospedes(q.a, q.c, q.idades.map(rotuloIdade));
   }
 
   /* ---------- Resumo ---------- */
@@ -228,32 +285,52 @@
   }
 
   function atualizar() {
-    var g = limitar();
-    var idades = montarIdades();
-    var aptos = parseInt(($('[name="quartos"]') || {}).value, 10) || 1;
+    montarQuartos();
+    var quartos = estadoQuartos();
+    var aptos = quartos.length;
     var apto = ($('[name="apto"]') || {}).value || 'standard';
     var regime = ($('[name="regime"]') || {}).value || 'cafe';
     var taxa = preco('taxa');
     var T = window.Tarifario;
+
     /* crianças com menos de 5 anos não entram na conta */
-    var pagam = T ? T.pagantes(g.a, idadesCruas()) : g.a + g.c;
-    var naoPagam = (g.a + g.c) - pagam;
+    var somaA = 0, somaC = 0, pagam = 0, porQuarto = [];
+    quartos.forEach(function (q) {
+      somaA += q.a; somaC += q.c;
+      var p = T ? T.pagantes(q.a, q.idades) : q.a + q.c;
+      porQuarto.push(p);
+      pagam += p;
+    });
+    var naoPagam = (somaA + somaC) - pagam;
+    var idades = quartos.reduce(function (lista, q) {
+      return lista.concat(q.idades.map(rotuloIdade));
+    }, []);
 
     var conta = T
-      ? T.calcular(entrada, saida, apto, regime, pagam, aptos)
+      ? T.calcularVarios(entrada, saida, apto, regime, porQuarto)
       : { noites: 0, blocos: [], total: 0, completo: false, semTarifa: [] };
     var n = conta.noites;
-    var total = conta.total + (conta.completo ? taxa : 0);
+    var total = conta.total + (conta.completo ? taxa * aptos : 0);
 
     $('[data-res="periodo"]').textContent = (entrada && saida)
       ? br(entrada) + ' a ' + br(saida)
       : (entrada ? br(entrada) + ' — escolha a saída' : 'Escolha as datas');
     $('[data-res="noites"]').textContent = n ? n + (n === 1 ? ' noite' : ' noites') : '—';
-    $('[data-res="hospedes"]').textContent = textoHospedes(g.a, g.c, idades)
+    $('[data-res="hospedes"]').textContent =
+      textoHospedes(somaA, somaC, aptos === 1 ? idades : null)
       + (naoPagam > 0 ? ' · ' + pagam + (pagam === 1 ? ' paga' : ' pagam') : '');
     $('[data-res="quartos"]').textContent =
       aptos + (aptos === 1 ? ' quarto ' : ' quartos ') + ROTULO_APTO[apto] +
       ', ' + ROTULO_REGIME[regime];
+
+    /* com mais de um quarto, quem fica em cada um */
+    var detalhe = $('[data-res="quartos-detalhe"]');
+    detalhe.innerHTML = '';
+    if (aptos > 1) {
+      quartos.forEach(function (q, i) {
+        detalhe.appendChild(linhaResumo('Quarto ' + (i + 1), textoQuarto(q)));
+      });
+    }
 
     /* uma linha por temporada que a estadia atravessa */
     var caixa = $('[data-res="blocos"]');
@@ -261,13 +338,14 @@
     conta.blocos.forEach(function (b) {
       caixa.appendChild(linhaResumo(
         b.nome + ' · ' + b.noites + (b.noites === 1 ? ' noite' : ' noites'),
-        moeda(b.valor * aptos)
+        moeda(b.valor)
       ));
     });
 
     var linhaTaxa = $('[data-res="linha-taxa"]');
     linhaTaxa.hidden = !(taxa > 0 && conta.completo);
-    $('[data-res="taxa"]').textContent = moeda(taxa);
+    $('[data-res="taxa"]').textContent = moeda(taxa * aptos) +
+      (aptos > 1 ? ' (' + moeda(taxa) + ' por quarto)' : '');
     $('[data-res="total"]').textContent = conta.completo ? moeda(total) : 'Sob consulta';
 
     var aviso = $('[data-res="aviso"]');
@@ -288,15 +366,20 @@
       L.push('• Chegada: ' + br(entrada));
       L.push('• Saída: ' + br(saida));
       if (n) L.push('• Noites: ' + n);
-      L.push('• Hóspedes: ' + textoHospedes(g.a, g.c, idades));
+      L.push('• Hóspedes: ' + textoHospedes(somaA, somaC, aptos === 1 ? idades : null));
       L.push('• Quartos: ' + aptos + ' ' + ROTULO_APTO[apto] + ', ' + ROTULO_REGIME[regime]);
+      if (aptos > 1) {
+        quartos.forEach(function (q, i) {
+          L.push('   – Quarto ' + (i + 1) + ': ' + textoQuarto(q));
+        });
+      }
       if (conta.completo) {
         L.push('');
         conta.blocos.forEach(function (b) {
           L.push('• ' + b.nome + ': ' + b.noites + (b.noites === 1 ? ' noite' : ' noites') +
-                 ' — ' + moeda(b.valor * aptos));
+                 ' — ' + moeda(b.valor));
         });
-        if (taxa > 0) L.push('• Taxa de reserva: ' + moeda(taxa));
+        if (taxa > 0) L.push('• Taxa de reserva: ' + moeda(taxa * aptos));
         L.push('');
         L.push('Valor estimado pelo site: ' + moeda(total));
         L.push('Podem confirmar, por favor?');
@@ -323,16 +406,17 @@
       }
       if (noites(entrada, saida) < T0.minimoDeNoites(entrada, saida)) saida = null;
     }
-    var a = $('[name="adultos"]'), c = $('[name="criancas"]'), ap = $('[name="quartos"]');
     /* avisa o contador (e quem mais ouvir) que o valor mudou */
     function porValor(campo, v) {
       if (!campo || !v) return;
       campo.value = v;
       campo.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    porValor(a, q.get('adultos'));
-    porValor(c, q.get('criancas'));
-    porValor(ap, q.get('quartos'));
+    porValor($('[name="quartos"]'), q.get('quartos'));
+    montarQuartos();
+    /* os hóspedes que vieram da barra da home ficam no quarto 1 */
+    porValor($('[name="adultos0"]'), q.get('adultos'));
+    porValor($('[name="criancas0"]'), q.get('criancas'));
     if (entrada) {
       var m = doIso(entrada);
       mesesTemporada.forEach(function (mm, i) {
@@ -341,9 +425,10 @@
     }
   })();
 
-  $$('[name="adultos"],[name="criancas"],[name="quartos"],[name="apto"],[name="regime"]').forEach(function (s) {
-    s.addEventListener('change', atualizar);
-  });
+  /* um ouvinte só: os contadores e os selects dos quartos são criados
+     e destruídos conforme o hóspede acrescenta ou tira quartos */
+  var painel = $('.resumo-campos');
+  if (painel) painel.addEventListener('change', function () { atualizar(); });
   $('[data-limpar]').addEventListener('click', function () {
     entrada = saida = null; desenhar(); atualizar();
   });
