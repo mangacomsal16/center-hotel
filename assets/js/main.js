@@ -92,17 +92,6 @@
     window.open('https://wa.me/' + ZAP + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
   }
 
-  function msgReserva(form) {
-    var ent = $('[name="entrada"]', form), sai = $('[name="saida"]', form);
-    var a = parseInt(($('[name="adultos"]', form) || {}).value, 10) || 2;
-    var c = parseInt(($('[name="criancas"]', form) || {}).value, 10) || 0;
-    return 'Olá! Vim pelo site do Center Hotel e gostaria de verificar a disponibilidade.'
-      + '\n\n• Chegada: ' + brDate(ent && ent.value)
-      + '\n• Saída: ' + brDate(sai && sai.value)
-      + '\n• Hóspedes: ' + textoHospedes(a, c)
-      + '\n\nPodem me passar os valores, por favor?';
-  }
-
   function msgContato(form) {
     var d = new FormData(form);
     var a = parseInt(d.get('adultos'), 10) || 2;
