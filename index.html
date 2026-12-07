@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ====================== SEGURANÇA ======================
+     Content Security Policy: diz ao navegador de onde ele PODE carregar
+     cada coisa. Tudo o que não estiver nesta lista é bloqueado, o que
+     barra injeção de script e sequestro de página. Mexendo nos endereços
+     do site (fonte nova, mapa novo, medidor novo), acrescente aqui também,
+     nas sete páginas — este bloco é igual em todas.
+     ========================================================= -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  base-uri 'self';
+  object-src 'none';
+  img-src 'self' data:;
+  font-src 'self' https://fonts.gstatic.com;
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  script-src 'self' https://esm.sh;
+  connect-src 'self' https://esm.sh https://www.wixapis.com;
+  frame-src https://www.google.com;
+  form-action 'self';
+  upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Center Hotel — O Gigante do Litoral | Imbé, RS</title>
 <meta name="description" content="Hotel a 150 metros da praia de Santa Terezinha, em Imbé/RS. Duas piscinas, salão de jogos, cinema, restaurante e bar. Reservas pelo WhatsApp (51) 99373-1024.">
 <meta name="theme-color" content="#0E2A52">
@@ -21,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612051946">
+<link rel="stylesheet" href="assets/css/style.css?v=202612071627">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org","@type":"Hotel","name":"Center Hotel",
@@ -297,9 +317,9 @@
         <p style="margin-top:28px"><a class="seta" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Edith+de+Lourdes,+288+-+Santa+Terezinha,+Imb%C3%A9+-+RS" target="_blank" rel="noopener">Abrir no Google Maps</a></p>
       </div>
       <div class="rev" style="min-height:420px">
-        <iframe class="mapa" title="Mapa com a localização do Center Hotel em Imbé"
-          src="https://www.google.com/maps?q=Rua%20Edith%20de%20Lourdes%2C%20288%20-%20Santa%20Terezinha%2C%20Imb%C3%A9%20-%20RS&amp;output=embed"
-          loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        <div data-mapa-caixa><iframe class="mapa" data-mapa hidden title="Mapa com a localização do Center Hotel em Imbé"
+          data-src="https://www.google.com/maps?q=Rua%20Edith%20de%20Lourdes%2C%20288%20-%20Santa%20Terezinha%2C%20Imb%C3%A9%20-%20RS&amp;output=embed"
+          loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe><div class="mapa-aviso" data-mapa-aviso hidden><b>Mapa do Google</b><p>O mapa é carregado dos servidores do Google, que podem gravar cookies no seu aparelho. Por isso ele só aparece se você autorizar.</p><div class="acoes"><button type="button" class="btn" data-mapa-carregar>Carregar o mapa</button><a class="btn btn--contorno" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Edith+de+Lourdes,+288+-+Santa+Terezinha,+Imb%C3%A9+-+RS" target="_blank" rel="noopener">Abrir no Google Maps</a></div></div></div>
       </div>
     </div>
   </div>
@@ -425,7 +445,7 @@
       </div>
     </div>
     <div class="rodape-fim">
-      <span>© <span data-ano>2026</span> Center Hotel — O Gigante do Litoral. Todos os direitos reservados.</span>
+      <span>© <span data-ano>2026</span> Center Hotel — O Gigante do Litoral. Todos os direitos reservados. · <a href="privacidade.html">Privacidade</a></span>
       <span>Imbé · Litoral Norte · Rio Grande do Sul</span>
     </div>
   </div>
@@ -435,6 +455,6 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.9-1.6-.9-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=202612051946" defer></script>
+<script src="assets/js/main.js?v=202612071627" defer></script>
 </body>
 </html>

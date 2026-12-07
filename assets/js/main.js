@@ -370,6 +370,89 @@
     }
   }
 
+
+  /* ---------- Privacidade: aviso e mapa sob autorização ----------
+     O site não grava cookies. A única coisa guardada é a resposta a este
+     aviso, no localStorage do próprio aparelho, para não perguntar de novo.
+     O mapa do Google só é carregado com autorização, porque ele grava
+     cookies de terceiro. */
+  var CHAVE_PRIV = 'ch-privacidade';
+
+  function escolhaPrivacidade() {
+    try { return localStorage.getItem(CHAVE_PRIV); } catch (e) { return null; }
+  }
+  function gravarPrivacidade(v) {
+    try { localStorage.setItem(CHAVE_PRIV, v); } catch (e) {}
+  }
+
+  function carregarMapa(caixa) {
+    var frame = $('[data-mapa]', caixa), aviso = $('[data-mapa-aviso]', caixa);
+    if (frame) {
+      if (!frame.getAttribute('src') && frame.dataset.src) frame.setAttribute('src', frame.dataset.src);
+      frame.hidden = false;
+    }
+    if (aviso) aviso.hidden = true;
+  }
+  function prepararMapas() {
+    var liberado = escolhaPrivacidade() === 'tudo';
+    $$('[data-mapa-caixa]').forEach(function (caixa) {
+      if (liberado) { carregarMapa(caixa); return; }
+      var frame = $('[data-mapa]', caixa), aviso = $('[data-mapa-aviso]', caixa);
+      if (frame) frame.hidden = true;
+      if (aviso) {
+        aviso.hidden = false;
+        var b = $('[data-mapa-carregar]', aviso);
+        if (b && !b.dataset.ligado) {
+          b.dataset.ligado = '1';
+          b.addEventListener('click', function () { carregarMapa(caixa); });
+        }
+      }
+    });
+  }
+
+  function fecharAviso(caixa, escolha) {
+    gravarPrivacidade(escolha);
+    caixa.classList.remove('visivel');
+    document.body.classList.remove('aviso-aberto');
+    window.setTimeout(function () { caixa.remove(); }, 500);
+    prepararMapas();
+  }
+
+  function mostrarAvisoPrivacidade() {
+    if (escolhaPrivacidade()) return;
+    var d = document.createElement('div');
+    d.className = 'aviso-cookies';
+    d.setAttribute('role', 'region');
+    d.setAttribute('aria-label', 'Aviso de privacidade');
+    d.innerHTML = '<div class="wrap">' +
+      '<p>Este site <b>n\u00e3o usa cookies de rastreamento</b> e n\u00e3o guarda os seus dados. ' +
+      'S\u00f3 precisamos da sua autoriza\u00e7\u00e3o para carregar o <b>mapa do Google</b>, ' +
+      'que grava cookies pr\u00f3prios. <a href="privacidade.html">Ler a pol\u00edtica de privacidade</a>.</p>' +
+      '<div class="acoes">' +
+      '<button type="button" class="btn" data-aceitar>Aceitar o mapa</button>' +
+      '<button type="button" class="btn btn--fantasma" data-recusar>S\u00f3 o essencial</button>' +
+      '</div></div>';
+    document.body.appendChild(d);
+    $('[data-aceitar]', d).addEventListener('click', function () { fecharAviso(d, 'tudo'); });
+    $('[data-recusar]', d).addEventListener('click', function () { fecharAviso(d, 'essencial'); });
+    window.requestAnimationFrame(function () {
+      d.classList.add('visivel');
+      document.body.classList.add('aviso-aberto');
+    });
+  }
+
+  prepararMapas();
+  mostrarAvisoPrivacidade();
+
+  /* botão "rever minha escolha", na página de privacidade */
+  $$('[data-rever-cookies]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      try { localStorage.removeItem(CHAVE_PRIV); } catch (e) {}
+      prepararMapas();
+      mostrarAvisoPrivacidade();
+    });
+  });
+
   /* ---------- Carrossel ---------- */
   $$('.carrossel').forEach(function (c) {
     var trilho = $('.trilho', c), ant = $('[data-ant]', c), prox = $('[data-prox]', c);

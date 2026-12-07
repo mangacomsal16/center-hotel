@@ -27,15 +27,15 @@
   'use strict';
 
   /* ---------------------------------------------------------
-     CALENDÁRIO DAS TEMPORADAS   <<< CONFERIR COM O HOTEL >>>
+     CALENDÁRIO DAS TEMPORADAS
      As tabelas do tarifário trazem os valores, mas não as datas.
-     Datas passadas pelo hotel. Cada faixa é em NOITES: "de" é a primeira
+     Estas foram passadas pelo hotel. Cada faixa é em NOITES: "de" é a primeira
      noite, "ate" a última. A ordem importa: a primeira faixa que casar vale.
      --------------------------------------------------------- */
   var CALENDARIO = [
     { temporada: 'reveillon', de: '2026-12-31', ate: '2026-12-31' },
-    { temporada: 'planeta',   de: '2027-01-30', ate: '2027-01-31' },
-    { temporada: 'carnaval',  de: '2027-02-06', ate: '2027-02-10' },
+    { temporada: 'planeta',   de: '2027-01-29', ate: '2027-01-30' },
+    { temporada: 'carnaval',  de: '2027-02-05', ate: '2027-02-10' },
     { temporada: 'alta',      de: '2026-12-23', ate: '2027-02-28' },
     { temporada: 'baixa',     de: '2026-10-30', ate: '2026-12-22' },
   ];

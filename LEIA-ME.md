@@ -21,11 +21,32 @@ index.html          Home: hero, barra de reservas, o hotel, acomodações,
                     estrutura, restaurante, localização, galeria, CTA
 acomodacoes.html    Quartos (casal, família, grupos)
 estrutura.html      Piscinas, jogos, cinema, recreação, localização
-restaurante.html    Restaurante, buffet, bar, grupos
+grupos.html         Caravanas, times e terceira idade
+reservas.html       Calendário, hóspedes por quarto e cálculo do valor
 contato.html        Formulário, telefones, e-mail e mapa
+privacidade.html    Política de privacidade e cookies (LGPD)
+404.html            Página de endereço não encontrado
+
+robots.txt          O que os buscadores podem varrer
+sitemap.xml         Lista das páginas para o Google
+.nojekyll           Diz ao GitHub Pages para servir os arquivos como estão
+.well-known/security.txt   Por onde avisar de uma falha de segurança
+
 assets/css/style.css
-assets/js/main.js
-assets/img/         Fotos do hotel + logos + ondas.svg
+assets/js/main.js        Menu, carrossel, contadores, aviso de privacidade
+assets/js/tarifario.js   Tabela de preços e temporadas
+assets/js/reservas.js    Página de reservas (calendário, quartos, resumo)
+assets/js/precos.js      Ligação opcional com o Wix (ainda sem chave)
+assets/img/              Fotos do hotel + logos + ondas.svg
+
+ferramentas/        Scripts de manutenção, não vão para o ar
+  comprimir-imagens.py   Reduz o peso das fotos e das logos
+  sitemap.py             Regera o sitemap.xml
+  pagina-404.py          Regera a 404.html
+  pagina-privacidade.py  Regera a privacidade.html
+  tarifas.py             Confere a tabela de preços célula a célula
+  tabela-precos.html     Tabela impressa do hotel, para conferência
+
 .claude/launch.json Config do servidor local de preview
 ```
 
@@ -240,8 +261,8 @@ passou:
 | Temporada | Noites |
 |---|---|
 | Réveillon | 31/12/2026 |
-| Planeta Atlântida | 30 e 31/01/2027 |
-| Carnaval | 06 a 10/02/2027 |
+| Planeta Atlântida | 29 e 30/01/2027 |
+| Carnaval | 05 a 10/02/2027 |
 | Alta | 23/12/2026 a 28/02/2027 |
 | Baixa | 30/10 a 22/12/2026 |
 
@@ -255,6 +276,81 @@ ficou só com café da manhã — quem escolher pensão completa nessas datas v�
 "Sob consulta" e é mandado falar com a recepção. Se existir um valor de pensão
 completa para o Planeta, é só acrescentar na tabela com a chave
 `planeta-standard-pensao-1` (e as demais).
+
+## Busca no Google
+
+Cada página tem `<title>`, `meta name="description"`, `canonical` e as tags `og:`
+(que montam a prévia quando alguém manda o link no WhatsApp). A descrição é o
+texto que aparece embaixo do título no resultado de busca — vale reescrever se o
+hotel mudar o que quer destacar.
+
+- **`sitemap.xml`** lista as sete páginas públicas para o Google. Criando ou
+  apagando página, rodar `python ferramentas/sitemap.py` para refazer a lista.
+- **`robots.txt`** libera o site inteiro e fecha só a pasta `ferramentas/` e a
+  página 404. É ele que aponta o endereço do sitemap.
+- **`404.html`** é servida sozinha pelo GitHub Pages quando o endereço não existe.
+  Ela leva `<base href>` com o endereço do site, porque pode aparecer em qualquer
+  caminho — **trocando de domínio, trocar essa linha também**. Para refazer a
+  página depois de mexer no cabeçalho ou no rodapé: `python ferramentas/pagina-404.py`.
+
+## Segurança
+
+O site é estático: não tem login, não tem painel de administração, não tem banco
+de dados e não recebe nada de ninguém. Não existe cadastro de cliente para ser
+vazado, e o formulário de contato só monta um texto e abre o WhatsApp no aparelho
+do próprio visitante.
+
+Em cima disso, o `<head>` das páginas traz uma **Content Security Policy**: uma
+lista do que o navegador pode carregar (as letras do Google, o mapa do Google, os
+scripts do próprio site). Tudo que não está na lista é bloqueado, o que barra
+injeção de script. **Esse bloco é igual nas oito páginas** — incluindo um serviço
+novo (um medidor, uma fonte nova, um chat), é preciso acrescentar o endereço dele
+em todas, senão o navegador bloqueia e a página quebra em silêncio.
+
+O que ainda depende de configuração fora do código:
+
+- **Settings › Pages › Enforce HTTPS**, no repositório do GitHub, para o site nunca
+  abrir sem criptografia. Marcar uma vez e esquecer.
+- `X-Frame-Options`, `X-Content-Type-Options` e `Permissions-Policy` só funcionam
+  como cabeçalho de servidor, e o GitHub Pages não deixa configurar cabeçalho.
+  Mudando para Netlify ou Cloudflare Pages, dá para acrescentar — não é urgente
+  num site sem login.
+- A conta do GitHub que publica o site é a chave de tudo: **ligar a verificação em
+  duas etapas** nela é a proteção que mais importa aqui.
+
+## Privacidade e cookies
+
+O site não grava cookie nenhum e não tem Google Analytics nem pixel de rede
+social. A única coisa guardada é a resposta ao aviso de privacidade, no
+`localStorage` do próprio aparelho, com o nome `ch-privacidade`.
+
+O mapa do Google é o único terceiro que gravaria cookie, por isso ele **só carrega
+depois que o visitante autoriza**: enquanto isso fica no lugar dele um aviso com
+um botão para carregar e um link para abrir no Google Maps. O aviso aparece na
+primeira visita e some depois da escolha; o botão "Rever minha escolha", no fim da
+`privacidade.html`, apaga a resposta e faz o aviso voltar.
+
+Entrando um serviço novo que grave cookie, ele precisa entrar na
+`privacidade.html` e, se for de medição ou publicidade, passar a depender do mesmo
+aviso. Para refazer a página depois de mexer no cabeçalho ou no rodapé:
+`python ferramentas/pagina-privacidade.py`.
+
+## Imagens
+
+As fotos vieram do site atual do hotel. Para não pesar no celular, elas são
+regravadas por `python ferramentas/comprimir-imagens.py`, que:
+
+- regrava os JPEG na qualidade `QUALIDADE` (hoje 70) e em modo progressivo — a
+  foto aparece inteira e vai ficando nítida, em vez de descer linha a linha;
+- reduz a paleta de cores dos PNG das logos, mantendo a transparência;
+- apaga os metadados (EXIF) de todas — além de ocupar espaço, foto de celular
+  pode carregar a localização de onde foi tirada;
+- nunca grava um arquivo maior do que o que já existia.
+
+O site inteiro saiu de 5,5 MB para **4,3 MB**. Rodando com `--so-conferir`, ele
+mostra o que faria sem gravar nada. Foto nova entra na pasta `assets/img/` e é só
+rodar o script de novo — rodar duas vezes na mesma foto vai tirando qualidade,
+então o jeito certo é guardar o original em outro lugar.
 
 ## Cache dos arquivos
 
@@ -285,14 +381,22 @@ Quando quiser usar `centerhotelrs.com.br` no lugar do endereço do github.io:
    - `A` para `185.199.108.153`, `185.199.109.153`, `185.199.110.153` e `185.199.111.153`
    - `CNAME` de `www` para `mangacomsal16.github.io`
 3. Marcar **Enforce HTTPS** depois que o GitHub validar o domínio.
-4. Trocar as URLs absolutas das tags `og:` e `canonical` no `<head>` das seis
-   páginas, que hoje apontam para o endereço do github.io.
+4. Trocar as URLs absolutas que hoje apontam para o endereço do github.io:
+   - as tags `og:` e `canonical` no `<head>` das páginas;
+   - a linha `<base href>` da `404.html`;
+   - o endereço do sitemap dentro do `robots.txt`;
+   - o `Canonical` do `.well-known/security.txt`;
+   - a constante `SITE` nos três scripts da pasta `ferramentas/` que geram
+     página (`sitemap.py`, `pagina-404.py`, `pagina-privacidade.py`), e então
+     rodar os três de novo.
 
 ### Outras hospedagens
 
 Como é um site estático, também sobe em Netlify, Vercel ou Cloudflare Pages —
 basta arrastar a pasta — ou em hospedagem tradicional por FTP.
 
-As fotos vieram do site atual do hotel e foram redimensionadas para carregar rápido
-(site inteiro: ~5 MB). Fotos novas, de preferência na horizontal e com boa luz,
-melhoram muito o resultado — principalmente das duas piscinas, da fachada e dos quartos.
+Mudando de hospedagem, vale aproveitar para configurar os cabeçalhos de segurança
+que o GitHub Pages não deixa (ver **Segurança**, acima).
+
+Fotos novas, de preferência na horizontal e com boa luz, melhoram muito o
+resultado — principalmente das duas piscinas, da fachada e dos quartos.

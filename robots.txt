@@ -1,0 +1,14 @@
+# Center Hotel — O Gigante do Litoral
+# Imbé, Litoral Norte, RS
+#
+# Todo o site pode ser indexado. O que fica de fora são as pastas internas
+# (ferramentas de manutenção) e a página de erro, que não é conteúdo.
+
+User-agent: *
+Allow: /
+Disallow: /ferramentas/
+Disallow: /_tarifario/
+Disallow: /404.html
+
+# Endereço do mapa do site, para os buscadores acharem todas as páginas
+Sitemap: https://mangacomsal16.github.io/center-hotel/sitemap.xml
