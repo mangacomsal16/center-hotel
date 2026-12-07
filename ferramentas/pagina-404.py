@@ -55,7 +55,9 @@ html = '''<!DOCTYPE html>
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="P\u00e1gina n\u00e3o encontrada \u2014 Center Hotel">
 <meta property="og:description" content="Esta p\u00e1gina n\u00e3o existe mais ou o endere\u00e7o foi digitado errado.">
-<link rel="icon" href="assets/img/marca-azul.png" type="image/png">
+<link rel="icon" href="favicon.ico?v=202612072030" sizes="32x32">
+<link rel="icon" href="assets/img/favicon.png?v=202612072030" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=202612072030">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
