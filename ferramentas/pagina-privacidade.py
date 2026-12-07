@@ -11,6 +11,12 @@ rodape = modelo[modelo.index('<footer class="rodape">'):]
 css = re.search(r'assets/css/style\.css\?v=\d+', modelo).group(0)
 cabecalho = cabecalho.replace(' aria-current="page"', '')
 
+# O bloco de SEGURANCA (Content Security Policy + referrer) e igual em todas as
+# paginas. Sai do modelo, para esta pagina nunca ficar sem ele ao ser regerada.
+MARCA_FIM = '<meta name="referrer" content="strict-origin-when-cross-origin">' + "\n"
+_i = modelo.index("<!-- ====================== SEGURAN")
+seguranca = modelo[_i:modelo.index(MARCA_FIM, _i) + len(MARCA_FIM)]
+
 corpo = '''<main id="conteudo">
 
 <section class="hero-pagina" style="min-height:min(34vh,260px)">
@@ -116,7 +122,7 @@ html = '''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacidade e cookies \u2014 Center Hotel | Imb\u00e9, RS</title>
+''' + seguranca + '''<title>Privacidade e cookies \u2014 Center Hotel | Imb\u00e9, RS</title>
 <meta name="description" content="O site do Center Hotel n\u00e3o guarda dados, n\u00e3o usa cookies de rastreamento e n\u00e3o pede cart\u00e3o nem senha. Veja o que \u00e9 tratado e quais s\u00e3o os seus direitos pela LGPD.">
 <meta name="theme-color" content="#0E2A52">
 <link rel="canonical" href="''' + SITE + '''privacidade.html">

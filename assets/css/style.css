@@ -484,6 +484,12 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   padding:22px 0 26px; display:flex; flex-wrap:wrap; gap:10px 28px; justify-content:space-between;
   font-size:.8rem; color:rgba(255,255,255,.5); position:relative; z-index:2;
 }
+/* quem fez o site */
+.rodape-feito b{ color:rgba(255,255,255,.78); font-weight:500; letter-spacing:.02em; }
+/* numa linha só, o último item acaba embaixo do botão flutuante do WhatsApp,
+   que é fixo no canto. Essa folga tira ele de lá. No celular a linha quebra e
+   o crédito vai para a esquerda, longe do botão, então a folga não é precisa. */
+@media (min-width:1025px){ .rodape-fim{ padding-right:48px; } }
 
 /* ---------- 16. Zap flutuante ---------- */
 .zap{
@@ -540,8 +546,25 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   .reserva-fixa{ display:none; }
   .duas{ grid-template-columns:1fr; }
   .duas--texto-dir{ direction:ltr; }
-  .faixa{ grid-template-columns:1fr; }
-  .faixa-foto{ min-height:300px; aspect-ratio:16/10; }
+  /* Uma coluna só. O minmax(0,...) e o min-width:0 são o que impede a faixa
+     de ficar mais larga que a tela: com "1fr" puro, a coluna nunca encolhe
+     abaixo do conteúdo, e a foto, por ter min-height:300px junto com
+     aspect-ratio 16/10, pede 480px de largura. Em celular de 360 ou 390px
+     isso empurrava o texto para fora da tela, por baixo da faixa de ondas. */
+  .faixa{ grid-template-columns:minmax(0,1fr); }
+  .faixa-foto,
+  .faixa-texto{ min-width:0; }
+  /* o width:100% é necessário: com aspect-ratio, o min-height de 300px vira
+     também uma largura mínima de 480px (300 × 1,6). Fixando a largura, sobra
+     para o aspect-ratio só decidir a altura, que o min-height segura em 300. */
+  .faixa-foto{ width:100%; min-height:300px; aspect-ratio:16/10; }
+  /* Em uma coluna só, o texto fica embaixo das ondas esteja ele antes ou
+     depois da foto — na estrutura.html ele vem primeiro. Então a folga para
+     a faixa de ondas vale para os dois casos, e não só para o :last-child. */
+  .secao--navy .faixa-texto,
+  .secao--navy .faixa-texto:last-child{
+    padding-right:calc(clamp(44px,6vw,96px) + var(--ondas-w));
+  }
   .grade--3{ grid-template-columns:repeat(2,1fr); }
   .galeria{ grid-template-columns:repeat(2,1fr); }
   .colagem img:last-child{ bottom:-26px; }
