@@ -24,9 +24,11 @@
   upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- O GitHub Pages serve esta pagina quando o endereco nao existe. Como ela
-     pode aparecer em qualquer caminho do site, o <base> abaixo faz os links
-     relativos apontarem sempre para a raiz. Trocando de endereco, troque aqui. -->
-<base href="https://www.centerhotelrs.com.br/">
+     pode aparecer em qualquer caminho, o <base> faz os links relativos
+     resolverem a partir da raiz do site. Ele e so o caminho, sem dominio,
+     porque a CSP traz base-uri 'self' e bloqueia <base> de outro dominio.
+     Virando para centerhotelrs.com.br, troque CAMINHO para "/". -->
+<base href="/center-hotel/">
 <title>Página não encontrada — Center Hotel | Imbé, RS</title>
 <meta name="description" content="Esta página não existe mais ou o endereço foi digitado errado. Volte para o início do Center Hotel ou fale com a recepção pelo WhatsApp (51) 99373-1024.">
 <meta name="robots" content="noindex, follow">

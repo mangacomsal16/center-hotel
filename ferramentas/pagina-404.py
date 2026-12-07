@@ -3,12 +3,31 @@
 import io, os, re
 
 base = r"C:\Users\otavi\OneDrive\Desktop\Center Hotel"
-SITE = "https://www.centerhotelrs.com.br/"
+# CAMINHO e o endereco que vai no <base> da 404, e de proposito ele NAO e o
+# dominio do site.
+#
+# A 404 pode aparecer em qualquer endereco do site, entao ela precisa de um
+# <base> para os links relativos nao resolverem a partir do caminho errado.
+# Esse <base> tem de ser do MESMO servidor que esta servindo a pagina, porque
+# a Content Security Policy das paginas traz "base-uri 'self'": um <base>
+# apontando para outro dominio e bloqueado pelo navegador e a pagina quebra
+# inteira — CSS, imagens e todos os links.
+#
+# Por isso aqui vai so o caminho, sem dominio:
+#   enquanto o site estiver no GitHub Pages ..... /center-hotel/
+#   depois de virar para centerhotelrs.com.br ... /
+CAMINHO = "/center-hotel/"
 
 modelo = io.open(os.path.join(base, "grupos.html"), encoding="utf-8").read()
 
 cabecalho = modelo[modelo.index('<a class="pular"'):modelo.index('<main id="conteudo">')]
 rodape = modelo[modelo.index('<footer class="rodape">'):]
+
+# O bloco de SEGURANCA (Content Security Policy + referrer) e igual em todas as
+# paginas. Em vez de copiar, a 404 tira ele do modelo, para nunca ficar atras.
+MARCA_FIM = '<meta name="referrer" content="strict-origin-when-cross-origin">' + "\n"
+i = modelo.index("<!-- ====================== SEGURAN")
+seguranca = modelo[i:modelo.index(MARCA_FIM, i) + len(MARCA_FIM)]
 
 css = re.search(r'assets/css/style\.css\?v=\d+', modelo).group(0)
 js = re.search(r'assets/js/main\.js\?v=\d+', modelo).group(0)
@@ -21,15 +40,16 @@ html = '''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- O GitHub Pages serve esta pagina quando o endereco nao existe. Como ela
-     pode aparecer em qualquer caminho do site, o <base> abaixo faz os links
-     relativos apontarem sempre para a raiz. Trocando de endereco, troque aqui. -->
-<base href="''' + SITE + '''">
+''' + seguranca + '''<!-- O GitHub Pages serve esta pagina quando o endereco nao existe. Como ela
+     pode aparecer em qualquer caminho, o <base> faz os links relativos
+     resolverem a partir da raiz do site. Ele e so o caminho, sem dominio,
+     porque a CSP traz base-uri 'self' e bloqueia <base> de outro dominio.
+     Virando para centerhotelrs.com.br, troque CAMINHO para "/". -->
+<base href="''' + CAMINHO + '''">
 <title>P\u00e1gina n\u00e3o encontrada \u2014 Center Hotel | Imb\u00e9, RS</title>
 <meta name="description" content="Esta p\u00e1gina n\u00e3o existe mais ou o endere\u00e7o foi digitado errado. Volte para o in\u00edcio do Center Hotel ou fale com a recep\u00e7\u00e3o pelo WhatsApp (51) 99373-1024.">
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#0E2A52">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Center Hotel">
 <meta property="og:locale" content="pt_BR">

@@ -3,5 +3,8 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
+# sobra de rodar os scripts em ferramentas/
+__pycache__/
+
 # tarifário: documento interno, não vai para o site
 _tarifario/

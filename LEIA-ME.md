@@ -504,18 +504,30 @@ caminho.
    e mandar para o `main`. É esse arquivo que diz ao GitHub Pages qual é o
    domínio. **Antes do passo 1 ele derruba o endereço de teste**, porque o
    github.io passa a redirecionar para um domínio que ainda não existe lá.
-3. No repositório, em **Settings › Pages**, conferir que o domínio apareceu
+3. Na mesma leva, trocar em `ferramentas/pagina-404.py` a constante
+   `CAMINHO = "/center-hotel/"` por `CAMINHO = "/"` e rodar
+   `python ferramentas/pagina-404.py`.
+
+   Essa constante é o `<base>` da página 404 — é ele que faz os links dela
+   funcionarem, já que a 404 aparece em qualquer endereço errado que o
+   visitante digitar. No GitHub Pages o site mora dentro de `/center-hotel/`;
+   no domínio próprio ele mora na raiz. Esquecendo essa troca, **todos os
+   links e o CSS da 404 quebram**. Ela não pode levar o domínio inteiro:
+   a Content Security Policy das páginas traz `base-uri 'self'`, que bloqueia
+   um `<base>` apontando para fora do servidor.
+4. No repositório, em **Settings › Pages**, conferir que o domínio apareceu
    validado e marcar **Enforce HTTPS**. O certificado leva alguns minutos.
-4. No painel do site antigo (Wix), desligar a publicação ou tirar o domínio de
+5. No painel do site antigo (Wix), desligar a publicação ou tirar o domínio de
    lá, para os dois não brigarem pelo mesmo endereço.
-5. No **Google Search Console**, cadastrar o domínio e mandar o
+6. No **Google Search Console**, cadastrar o domínio e mandar o
    `https://www.centerhotelrs.com.br/sitemap.xml`. É o que faz o Google trocar
    o site antigo pelo novo nos resultados mais rápido.
 
 Mudando o domínio para outro depois, trocar a constante `SITE` em
-`ferramentas/sitemap.py`, `ferramentas/pagina-404.py` e
-`ferramentas/pagina-privacidade.py`, rodar os três, e procurar o endereço antigo
-no resto do projeto com `grep -r centerhotelrs .`
+`ferramentas/sitemap.py` e `ferramentas/pagina-privacidade.py`, e o `CAMINHO`
+de `ferramentas/pagina-404.py` (só o caminho dentro do servidor, nunca o
+domínio). Rodar os três e procurar o endereço antigo no resto do projeto com
+`grep -r centerhotelrs .`
 
 ### Outras hospedagens
 
