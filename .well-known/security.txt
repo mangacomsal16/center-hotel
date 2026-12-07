@@ -2,5 +2,5 @@
 Contact: mailto:centerhotel@terra.com.br
 Contact: https://wa.me/5551993731024
 Preferred-Languages: pt-BR, en
-Canonical: https://mangacomsal16.github.io/center-hotel/.well-known/security.txt
+Canonical: https://www.centerhotelrs.com.br/.well-known/security.txt
 Expires: 2027-12-31T23:59:59.000Z

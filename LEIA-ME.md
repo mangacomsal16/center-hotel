@@ -39,6 +39,8 @@ assets/js/reservas.js    Página de reservas (calendário, quartos, resumo)
 assets/js/precos.js      Ligação opcional com o Wix (ainda sem chave)
 assets/img/              Fotos do hotel + logos + ondas.svg
 
+FOTOS.md            Lista das fotos que faltam, para pedir ao hotel
+
 ferramentas/        Scripts de manutenção, não vão para o ar
   comprimir-imagens.py   Reduz o peso das fotos e das logos
   sitemap.py             Regera o sitemap.xml
@@ -149,11 +151,14 @@ Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
 
 1. **Nomes e capacidades dos quartos** (`acomodacoes.html`) — foram usados
    "Casal", "Família" e "Grupos"; ajuste para os nomes reais do hotel.
-2. **Itens do quarto** (`acomodacoes.html`) — confirmar se há frigobar,
-   ar-condicionado e Wi-Fi para incluir na lista.
+2. **Quais quartos têm ar-condicionado** (`acomodacoes.html`) — o site diz que
+   há quartos com ventilador de teto e quartos com ar-condicionado, sem dizer
+   quais. Falta saber se o ar-condicionado é do quarto superior, se muda o
+   preço e se dá para escolher na reserva. Confirmar também frigobar e Wi-Fi.
 3. **Horários de café da manhã, almoço e jantar** (`estrutura.html`).
 4. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
-5. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps registra
+5. **Fotos**: a lista do que falta fotografar está em `FOTOS.md`.
+6. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps registra
    "R. Edith Lurdes, 288". O site usa a grafia do cartão — vale conferir qual é a oficial.
 
 ## Preços
@@ -207,10 +212,13 @@ As regras vieram do "LEMBRETE" do tarifário e das datas passadas pelo hotel, e
 foram conferidas contra as 400 células das tabelas impressas, sem nenhuma
 divergência:
 
-- **Réveillon manda na estadia inteira.** O valor da tabela cobre 1 diária — a da
-  virada; as outras noites entram pela alta temporada. A reserva tem **mínimo de
-  3 diárias**: quem pedir 1 ou 2 noites paga 3.
-- **Carnaval** cobra 3 noites na tarifa própria; as demais entram pela alta.
+- **Réveillon manda na estadia inteira**, cobrindo até **5 diárias**. Pegando uma
+  noite da virada, a reserva toda sai na tarifa do réveillon: 3 noites = 3 diárias
+  de réveillon, 5 noites = 5 diárias de réveillon. Passando de 5, as noites a mais
+  entram pela alta temporada (6 noites = 5 de réveillon + 1 de alta). A reserva
+  tem **mínimo de 3 diárias**: quem pedir 1 ou 2 noites paga 3.
+- **Carnaval é a mesma coisa**, também até **5 diárias** e sem mínimo. Qualquer
+  noite dentro do carnaval já joga a estadia inteira para a tabela do carnaval.
 - **Planeta Atlântida** é um pacote fechado de 2 diárias (o valor da tabela já é
   das duas noites), com mínimo de 2.
 - **Quarto sêxtuplo**: valor de 5 pessoas ÷ 5 × 6.
@@ -225,8 +233,8 @@ de `tarifario.js`:
 
 ```js
 var PACOTES = {
-  reveillon: { cobre: 1, minimo: 3, bloco: false },
-  carnaval:  { cobre: 3, minimo: 1, bloco: false },
+  reveillon: { cobre: 5, minimo: 3, bloco: false },
+  carnaval:  { cobre: 5, minimo: 1, bloco: false },
   planeta:   { cobre: 2, minimo: 2, bloco: true  },
 };
 ```
@@ -360,11 +368,16 @@ o navegador buscar a versão nova em vez da guardada em cache.
 
 ## Publicação
 
-O site está no ar em **https://mangacomsal16.github.io/center-hotel/**,
-publicado pelo GitHub Pages a partir do repositório
+O site é publicado pelo GitHub Pages a partir do repositório
 https://github.com/mangacomsal16/center-hotel (branch `main`, pasta raiz).
 
-Para atualizar, é só mandar as mudanças para o `main`:
+Hoje ele abre em **https://mangacomsal16.github.io/center-hotel/**, que é o
+endereço de teste. O endereço definitivo é **https://www.centerhotelrs.com.br/**,
+que ainda aponta para o site antigo — todos os endereços absolutos do código
+(`canonical`, tags `og:`, `base href` da 404, `robots.txt`, `sitemap.xml`,
+`security.txt` e a constante `SITE` dos scripts) **já apontam para ele**.
+
+Para atualizar o site, é só mandar as mudanças para o `main`:
 
 ```powershell
 git add -A; git commit -m "o que mudou"; git push
@@ -372,23 +385,40 @@ git add -A; git commit -m "o que mudou"; git push
 
 O Pages republica sozinho em um ou dois minutos.
 
-### Apontar o domínio do hotel
+### Virar a chave para centerhotelrs.com.br
 
-Quando quiser usar `centerhotelrs.com.br` no lugar do endereço do github.io:
+A ordem importa. Fazendo fora de ordem, o site fica fora do ar no meio do
+caminho.
 
-1. No repositório, em **Settings › Pages › Custom domain**, escreva o domínio.
-2. No painel do registrador do domínio, criar os registros DNS:
-   - `A` para `185.199.108.153`, `185.199.109.153`, `185.199.110.153` e `185.199.111.153`
+1. **No registrador do domínio** (onde o `centerhotelrs.com.br` foi comprado),
+   criar os registros DNS:
+   - `A` de `centerhotelrs.com.br` para `185.199.108.153`, `185.199.109.153`,
+     `185.199.110.153` e `185.199.111.153`
    - `CNAME` de `www` para `mangacomsal16.github.io`
-3. Marcar **Enforce HTTPS** depois que o GitHub validar o domínio.
-4. Trocar as URLs absolutas que hoje apontam para o endereço do github.io:
-   - as tags `og:` e `canonical` no `<head>` das páginas;
-   - a linha `<base href>` da `404.html`;
-   - o endereço do sitemap dentro do `robots.txt`;
-   - o `Canonical` do `.well-known/security.txt`;
-   - a constante `SITE` nos três scripts da pasta `ferramentas/` que geram
-     página (`sitemap.py`, `pagina-404.py`, `pagina-privacidade.py`), e então
-     rodar os três de novo.
+
+   O DNS leva de alguns minutos a algumas horas para valer no mundo todo.
+2. **Só depois**, criar na raiz do projeto um arquivo chamado `CNAME`, sem
+   extensão, com uma única linha dentro:
+
+   ```
+   www.centerhotelrs.com.br
+   ```
+
+   e mandar para o `main`. É esse arquivo que diz ao GitHub Pages qual é o
+   domínio. **Antes do passo 1 ele derruba o endereço de teste**, porque o
+   github.io passa a redirecionar para um domínio que ainda não existe lá.
+3. No repositório, em **Settings › Pages**, conferir que o domínio apareceu
+   validado e marcar **Enforce HTTPS**. O certificado leva alguns minutos.
+4. No painel do site antigo (Wix), desligar a publicação ou tirar o domínio de
+   lá, para os dois não brigarem pelo mesmo endereço.
+5. No **Google Search Console**, cadastrar o domínio e mandar o
+   `https://www.centerhotelrs.com.br/sitemap.xml`. É o que faz o Google trocar
+   o site antigo pelo novo nos resultados mais rápido.
+
+Mudando o domínio para outro depois, trocar a constante `SITE` em
+`ferramentas/sitemap.py`, `ferramentas/pagina-404.py` e
+`ferramentas/pagina-privacidade.py`, rodar os três, e procurar o endereço antigo
+no resto do projeto com `grep -r centerhotelrs .`
 
 ### Outras hospedagens
 

@@ -3,7 +3,7 @@
 import io, os, re
 
 base = r"C:\Users\otavi\OneDrive\Desktop\Center Hotel"
-SITE = "https://mangacomsal16.github.io/center-hotel/"
+SITE = "https://www.centerhotelrs.com.br/"
 
 modelo = io.open(os.path.join(base, "grupos.html"), encoding="utf-8").read()
 cabecalho = modelo[modelo.index('<a class="pular"'):modelo.index('<main id="conteudo">')]

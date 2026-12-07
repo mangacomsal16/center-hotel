@@ -3,7 +3,7 @@
 import io, os, glob, time
 
 base = r"C:\Users\otavi\OneDrive\Desktop\Center Hotel"
-SITE = "https://mangacomsal16.github.io/center-hotel/"
+SITE = "https://www.centerhotelrs.com.br/"
 
 # prioridade e frequencia de cada pagina; o que nao estiver aqui fica de fora
 paginas = [

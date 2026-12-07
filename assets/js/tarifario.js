@@ -56,10 +56,15 @@
                 para a alta temporada
        minimo = diárias mínimas da reserva
        bloco  = o valor impresso já é do pacote fechado (não é por noite)
+
+     Réveillon e Carnaval cobrem até 5 diárias: pegando uma noite da data,
+     a reserva inteira sai naquela tarifa. Três noites no Réveillon = três
+     diárias de Réveillon; seis noites = cinco de Réveillon mais uma de
+     alta temporada. O Réveillon ainda exige 3 diárias no mínimo.
      --------------------------------------------------------- */
   var PACOTES = {
-    reveillon: { cobre: 1, minimo: 3, bloco: false },
-    carnaval:  { cobre: 3, minimo: 1, bloco: false },
+    reveillon: { cobre: 5, minimo: 3, bloco: false },
+    carnaval:  { cobre: 5, minimo: 1, bloco: false },
     planeta:   { cobre: 2, minimo: 2, bloco: true  },
   };
   var ORDEM = ['reveillon', 'carnaval', 'planeta'];   // se a estadia pegar mais de uma

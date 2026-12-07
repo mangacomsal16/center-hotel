@@ -2,7 +2,8 @@
 
 Site institucional do **Center Hotel — O Gigante do Litoral**, em Imbé/RS.
 
-🔗 **No ar:** https://mangacomsal16.github.io/center-hotel/
+🔗 **Endereço de teste:** https://mangacomsal16.github.io/center-hotel/
+🔗 **Endereço definitivo:** https://www.centerhotelrs.com.br/ (ainda no site antigo — ver *Virar a chave* no LEIA-ME.md)
 
 Site estático (HTML, CSS e JavaScript puros, sem dependências e sem build).
 A documentação completa — identidade visual, como trocar os dados de contato,

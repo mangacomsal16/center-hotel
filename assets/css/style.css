@@ -323,18 +323,6 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   border:9px solid #fff; box-shadow:var(--sombra);
 }
 
-/* Lista de destaques */
-.destaques{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr));
-  border-top:1px solid var(--linha); margin-top:clamp(56px,7vw,92px);
-}
-.destaques div{ padding:40px 34px 42px 0; border-right:1px solid var(--linha); }
-.destaques div:last-child{ border-right:0; padding-right:0; }
-.destaques b{
-  display:block; font-size:2.05rem; font-weight:300; letter-spacing:-.03em;
-  color:var(--azul); line-height:1; margin-bottom:16px;
-}
-.destaques span{ font-size:.875rem; color:var(--cinza); line-height:1.5; display:block; max-width:24ch; }
 
 /* ---------- 10. Cartões ---------- */
 .grade{ display:grid; gap:clamp(22px,2.6vw,34px); }
@@ -571,8 +559,6 @@ body.menu-aberto .painel{ transform:none; opacity:1; pointer-events:auto; }
   .tile{ aspect-ratio:4/3; }
   .galeria{ grid-template-columns:1fr; }
   .rodape-grade{ grid-template-columns:1fr; }
-  .destaques div{ border-right:0; border-bottom:1px solid var(--linha); padding-right:0; }
-  .destaques div:last-child{ border-bottom:0; }
   .colagem img:first-child{ width:100%; }
   .colagem img:last-child{ display:none; }
   .form .dupla{ grid-template-columns:1fr; }

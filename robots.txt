@@ -11,4 +11,4 @@ Disallow: /_tarifario/
 Disallow: /404.html
 
 # Endereço do mapa do site, para os buscadores acharem todas as páginas
-Sitemap: https://mangacomsal16.github.io/center-hotel/sitemap.xml
+Sitemap: https://www.centerhotelrs.com.br/sitemap.xml
