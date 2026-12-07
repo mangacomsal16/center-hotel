@@ -46,6 +46,7 @@ ferramentas/        Scripts de manutenção, não vão para o ar
   sitemap.py             Regera o sitemap.xml
   pagina-404.py          Regera a 404.html
   pagina-privacidade.py  Regera a privacidade.html
+  precos-cards.py        Copia os preços da tabela para os cartões de quarto
   tarifas.py             Confere a tabela de preços célula a célula
   tabela-precos.html     Tabela impressa do hotel, para conferência
 
@@ -149,17 +150,61 @@ editar ou acrescentar botões, basta mexer no `data-pronta="..."` em `contato.ht
 
 Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
 
-1. **Nomes e capacidades dos quartos** (`acomodacoes.html`) — foram usados
-   "Casal", "Família" e "Grupos"; ajuste para os nomes reais do hotel.
-2. **Quais quartos têm ar-condicionado** (`acomodacoes.html`) — o site diz que
-   há quartos com ventilador de teto e quartos com ar-condicionado, sem dizer
-   quais. Falta saber se o ar-condicionado é do quarto superior, se muda o
-   preço e se dá para escolher na reserva. Confirmar também frigobar e Wi-Fi.
-3. **Horários de café da manhã, almoço e jantar** (`estrutura.html`).
-4. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
-5. **Fotos**: a lista do que falta fotografar está em `FOTOS.md`.
-6. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps registra
-   "R. Edith Lurdes, 288". O site usa a grafia do cartão — vale conferir qual é a oficial.
+1. **Falta o Superior Duplo?** A lista do hotel traz Single, Duplo, Triplo,
+   Quádruplo, Quíntuplo e Sêxtuplo no Standard, mas no Superior pula o Duplo.
+   Se existir, é só acrescentar um cartão — a tabela de preços já tem a linha
+   de 2 pessoas no Superior (R$ 280 na baixa, com café).
+2. **Disposição das camas de cada tipo** (`acomodacoes.html`) — quantas de casal
+   e quantas de solteiro em cada um dos onze quartos. Hoje os cartões mostram
+   só a lotação.
+3. **Frigobar e Wi-Fi** (`acomodacoes.html`) — confirmar se entram na lista dos
+   itens do quarto. O Wi-Fi tem placa no salão de jogos, mas não se sabe se
+   pega nos quartos.
+4. **Horários de café da manhã, almoço e jantar** (`estrutura.html`).
+5. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
+6. **Fotos**: a lista do que falta fotografar está em `FOTOS.md`.
+7. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps
+   registra "R. Edith Lurdes, 288". O site usa a grafia do cartão — vale
+   conferir qual é a oficial.
+
+## Os tipos de quarto
+
+O hotel tem **onze tipos**, de uma a seis pessoas. A única diferença entre
+**Standard** e **Superior** é a climatização: o Standard tem ventilador de teto,
+o Superior tem ar-condicionado. Tudo o mais é igual — TV, banheiro privativo,
+roupa de cama e banho, limpeza diária.
+
+| Pessoas | Standard | Superior |
+|---------|----------|----------|
+| 1 | Standard Single | Superior Single |
+| 2 | Standard Duplo | *(não existe na lista do hotel — confirmar)* |
+| 3 | Standard Triplo | Superior Triplo |
+| 4 | Standard Quádruplo | Superior Quádruplo |
+| 5 | Standard Quíntuplo | Superior Quíntuplo |
+| 6 | Standard Sêxtuplo | Superior Sêxtuplo |
+
+Os cartões ficam em `acomodacoes.html`, na seção `#quartos`. Cada um mostra a
+foto, a lotação em bonequinhos, a climatização, os itens e o valor "a partir de",
+e o botão leva para a página de reservas já com o tipo e o número de hóspedes
+preenchidos (`reservas.html?apto=superior&adultos=3`).
+
+### O preço dos cartões
+
+O "a partir de" é o valor da **baixa temporada com café da manhã**. A tabela de
+`reservas.html` continua sendo a única fonte dos preços — os cartões são uma
+cópia. Mexendo na tabela, rode:
+
+```powershell
+python ferramentas/precos-cards.py
+```
+
+Ele lê a tabela, reescreve os onze cartões e avisa o que mudou. Para o quarto
+de 6 pessoas, que não tem linha na tabela, ele aplica a regra do hotel: valor de
+5 dividido por 5 e multiplicado por 6.
+
+Acrescentando ou tirando um tipo de quarto, mexa direto no HTML dos cartões e
+deixe o `data-card-preco` com a chave certa da tabela
+(`baixa-<standard|superior>-cafe-<pessoas>`), que o script continua funcionando.
 
 ## Preços
 

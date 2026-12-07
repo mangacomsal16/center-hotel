@@ -1,45 +1,63 @@
-# Fotos que faltam no site
+# Fotos do site
 
-Esta lista nasceu de duas conferências no site pronto:
+## Já chegaram (7 de dezembro de 2026)
 
-1. **O que o texto promete e não tem foto.** O site fala de sala de cinema,
-   recreação, piscina coberta, tênis de mesa e dos 150 metros até a praia — e
-   nenhuma dessas coisas tem foto própria hoje.
-2. **O que está repetido.** Com 34 fotos para 7 páginas, algumas aparecem muitas
-   vezes. A da piscina descoberta aparece **7 vezes**, a do quarto de casal **5**,
-   a do salão de jogos **5**. Quem navega duas páginas percebe.
+Dezesseis fotos novas entraram no site e resolveram boa parte da lista anterior:
 
-As fotos de hoje vieram do site antigo e são pequenas. Vale refazer tudo o que
-der, de preferência no mesmo dia, com a mesma luz.
+| Foto | Onde está |
+|------|-----------|
+| `piscina-coberta.jpg` | Home (mosaico e galeria), Estrutura, Grupos |
+| `salao-jogos.jpg` | Estrutura, Grupos, home |
+| `brinquedoteca.jpg` | Estrutura, home |
+| `pula-pula.jpg` | Faixa do cinema e da recreação, galeria |
+| `banheiro.jpg` | Galeria da home |
+| `fachada.jpg` | Home e prévia do WhatsApp |
+| `quarto-casal-solteiro.jpg` | Cartões Triplo e Superior Quádruplo, home |
+| `quarto-familia.jpg` | Capa de Acomodações, cartões, home |
+| `quarto-solteiros.jpg` | Cartões Single e Superior Sêxtuplo |
+| `cama-detalhe.jpg` | Cartão Superior Single, galeria |
+| `sala-convivencia.jpg` | Acomodações, Grupos, home |
+| `recepcao-balcao.jpg` | Galeria da home |
+| `salgados.jpg`, `bolo.jpg`, `sobremesas.jpg`, `buffet-saladas.jpg` | Restaurante e galeria |
+
+A repetição caiu bastante: a foto mais usada passou de **7 vezes para 5**, e as
+36 fotos da galeria da home agora têm cada uma a sua legenda.
 
 ---
 
-## Prioridade 1 — o site fala e não mostra
+## Ainda falta
 
-| # | Foto | Quantas | Onde entra | Por que |
-|---|------|---------|------------|---------|
-| 1 | **Sala de cinema** — a sala com as poltronas e a tela ligada | 2 | Estrutura, "Programa para os dias de chuva"; home | Hoje esse bloco é ilustrado com um salão vazio. É o maior diferencial do hotel para dia de chuva e não tem uma foto sequer. |
-| 2 | **Piscina coberta** — do fundo, pegando a água e a cobertura | 3 | Estrutura, home, reservas | "Duas piscinas, uma delas coberta" aparece no site inteiro, mas quase sempre ilustrado com a piscina de fora. |
-| 3 | **Recreação com as crianças** — gincana, brincadeira na área de lazer | 2 | Estrutura e home | O site promete equipe de recreação na temporada e não mostra nada. (Precisa de autorização dos pais — ver o rodapé desta lista.) |
-| 4 | **Praia de Santa Terezinha** — a praia e, se der, a quadra do hotel até a areia | 2 | Home, Estrutura, Localização | "A 150 metros da praia" é o argumento mais repetido do site e nunca aparece. |
-| 5 | **Mesa de tênis de mesa** | 1 | Estrutura, home | Tem foto da sinuca, não da mesa de tênis de mesa — e as duas são citadas juntas. |
-| 6 | **Banheiro do quarto** — box, chuveiro, pia arrumada | 2 | Acomodações | "Banheiro privativo com chuveiro quente" está em todos os quartos e não tem foto. Hóspede de hotel de praia olha isso. |
-| 7 | **Quarto com ar-condicionado** — enquadrando o aparelho | 2 | Acomodações, home | Agora que o site diz que há quartos com ar-condicionado, precisa provar. |
-| 8 | **Fachada inteira, de frente, da calçada oposta** | 2 | Home, Contato, prévia do WhatsApp | A atual está cortada em quadrado e é pequena. É ela que aparece quando alguém manda o link do hotel no WhatsApp. |
-| 9 | **Estacionamento** | 1 | Contato | Está nas perguntas prontas do formulário ("tem estacionamento para hóspedes?"). |
+### Prioridade 1 — o site fala e não mostra
 
-## Prioridade 2 — para parar de repetir
+| # | Foto | Quantas | Por que |
+|---|------|---------|---------|
+| 1 | **Sala de cinema** — a sala com as poltronas e a tela ligada | 2 | O bloco "Programa para os dias de chuva" promete sessões de cinema e hoje é ilustrado com o pula-pula. É o maior diferencial do hotel para dia de chuva. |
+| 2 | **Recreação com as crianças** — gincana, brincadeira na área de lazer | 2 | O site promete equipe de recreação na temporada e não mostra ninguém. (Precisa de autorização dos pais — ver o fim desta página.) |
+| 3 | **Praia de Santa Terezinha** — a praia e, se der, a quadra do hotel até a areia | 2 | "A 150 metros da praia" é o argumento mais repetido do site e nunca aparece. |
+| 4 | **Mesa de tênis de mesa, em uso** | 1 | Aparece ao fundo na foto do salão, nunca sozinha. |
+| 5 | **Quarto com ar-condicionado** — enquadrando o aparelho ligado | 2 | Metade dos onze tipos de quarto é Superior, e a única diferença é o ar-condicionado. Hoje não há uma foto que prove isso: todas as fotos de quarto mostram ventilador de teto. |
+| 6 | **Estacionamento** | 1 | Está nas perguntas prontas do formulário de contato. |
 
-| # | Foto | Quantas | Substitui |
-|---|------|---------|-----------|
-| 10 | **Área das piscinas, outros ângulos** — de cima, do deck, com os guarda-sóis abertos | 4 | A foto da piscina usada 7 vezes |
-| 11 | **Quartos diferentes** — casal, família (mostrando a cama de casal **e** as de solteiro no mesmo ambiente) e um quarto montado para grupo | 5 | A foto do quarto de casal usada 5 vezes; hoje o cartão "Grupos e excursões" é ilustrado com uma sala de estar |
-| 12 | **Salão de jogos, outros ângulos** — o salão cheio, a sinuca em uso | 3 | A foto do salão usada 5 vezes |
-| 13 | **Recepção** — o balcão com a equipe, o hall de entrada | 2 | A foto da recepção usada 4 vezes |
-| 14 | **Restaurante no movimento** — salão com as mesas ocupadas, buffet sendo servido | 3 | Há fotos de comida, mas quase nenhuma de gente comendo |
-| 15 | **Áreas de convivência** — as salas de estar, a área do jardim | 3 | As três fotos de salão/convivência rodam entre quatro páginas |
+### Prioridade 2 — uma foto por tipo de quarto
 
-**Total: cerca de 40 fotos.** Dá para fazer em uma manhã e uma tarde.
+A página de Acomodações tem **onze cartões** e só **seis** fotos de quarto, então
+algumas aparecem duas vezes. O ideal é uma foto de cada tipo, sempre em pé
+(vertical), com a cama feita:
+
+Standard Single · Superior Single · Standard Duplo · Standard Triplo ·
+Superior Triplo · Standard Quádruplo · Superior Quádruplo · Standard Quíntuplo ·
+Superior Quíntuplo · Standard Sêxtuplo · Superior Sêxtuplo
+
+São **11 fotos**. Fotografando um Superior, deixe o ar-condicionado no
+enquadramento — é o que separa ele do Standard.
+
+### Prioridade 3 — para arejar o resto
+
+| # | Foto | Quantas |
+|---|------|---------|
+| 7 | **Área das piscinas, outros ângulos** — do deck, com os guarda-sóis abertos | 3 |
+| 8 | **Restaurante no movimento** — salão com as mesas ocupadas, buffet sendo servido | 3 |
+| 9 | **Recepção com a equipe no balcão** | 1 |
 
 ---
 

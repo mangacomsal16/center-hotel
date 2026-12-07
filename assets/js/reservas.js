@@ -417,6 +417,9 @@
     /* os hóspedes que vieram da barra da home ficam no quarto 1 */
     porValor($('[name="adultos0"]'), q.get('adultos'));
     porValor($('[name="criancas0"]'), q.get('criancas'));
+    /* tipo de quarto e regime, vindos dos cartões de acomodações */
+    porValor($('[name="apto"]'), q.get('apto'));
+    porValor($('[name="regime"]'), q.get('regime'));
     if (entrada) {
       var m = doIso(entrada);
       mesesTemporada.forEach(function (mm, i) {
