@@ -77,11 +77,9 @@
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function somaDias(v, n) { var d = new Date(v + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); }
 
+  /* a conta de ler valor escrito à mão mora em main.js (window.Moeda) */
   function numero(txt) {
-    var s = String(txt).replace(/[^\d.,-]/g, '');
-    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
-    var n = parseFloat(s);
-    return isFinite(n) ? n : 0;
+    return window.Moeda ? window.Moeda.numero(txt) : 0;
   }
   function valorDaTabela(chave) {
     var el = document.querySelector('[data-preco="' + chave + '"]');
@@ -139,7 +137,7 @@
     /* ---- as datas especiais mandam na estadia inteira ----
        Quem pernoita no réveillon, no carnaval ou no Planeta tem a estadia
        cobrada pela tabela daquela data. Cada uma cobre um número de noites
-       (1, 3 e 2); o que passar disso entra na alta temporada. O réveillon
+       (ver PACOTES); o que passar disso entra na alta temporada. O réveillon
        ainda tem mínimo de 3 diárias e mínimo de 2 pessoas — na tabela dele a
        linha de 1 pessoa é idêntica à de 2. */
     var especial = especialDaEstadia(entrada, saida);

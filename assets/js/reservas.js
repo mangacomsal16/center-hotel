@@ -144,9 +144,9 @@
   window.addEventListener('resize', desenhar);
 
   /* ---------- Preços ---------- */
+  /* a conta de ler valor escrito à mão mora em main.js (window.Moeda) */
   function numero(txt) {
-    var n = parseFloat(String(txt).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
-    return isFinite(n) ? n : 0;
+    return window.Moeda ? window.Moeda.numero(txt) : 0;
   }
   function preco(chave) {
     var el = document.querySelector('[data-preco="' + chave + '"]');

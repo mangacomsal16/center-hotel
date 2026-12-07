@@ -13,6 +13,38 @@
   var $  = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
+  /* ---------- Dinheiro ----------
+     Um lugar só para ler e escrever valor, porque o preço chega escrito à
+     mão: do HTML da tabela de diárias ou do CMS do Wix. Usado por
+     tarifario.js, reservas.js e precos.js — nenhum deles tem a sua própria
+     conta, senão um dia eles discordam. */
+  var Moeda = {
+    /* Aceita os jeitos que aparecem na prática, todos valendo 1040 reais:
+           1.040,00     1040,00     1.040     1040     1040.00
+       Havendo vírgula, ela é o centavo e todo ponto é milhar (formato
+       brasileiro). Sem vírgula, um ponto seguido de TRÊS dígitos é milhar,
+       porque centavo tem dois: "1.040" vira 1040. Com um ou dois dígitos
+       depois do ponto ele é o decimal: "155.00" vira 155. */
+    numero: function (txt) {
+      if (typeof txt === 'number') return isFinite(txt) ? txt : 0;
+      var s = String(txt == null ? '' : txt).replace(/[^\d.,-]/g, '');
+      if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+      else s = s.replace(/\.(?=\d{3}(\D|$))/g, '');
+      var n = parseFloat(s);
+      return isFinite(n) ? n : 0;
+    },
+    /* 1040 -> "1.040,00", do jeito que a tabela de diárias mostra */
+    texto: function (v) {
+      return Number(v).toLocaleString('pt-BR',
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
+    /* 1040 -> "R$ 1.040", do jeito que os cartões de quarto mostram */
+    reais: function (v) {
+      return 'R$ ' + Math.round(Number(v)).toLocaleString('pt-BR');
+    },
+  };
+  window.Moeda = Moeda;
+
   /* ---------- Datas ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -517,7 +549,15 @@
   if ('IntersectionObserver' in window && alvos.length) {
     var io = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('vis'); io.unobserve(en.target); }
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        el.classList.add('vis');
+        io.unobserve(el);
+        /* O atraso abaixo é só para os blocos entrarem em escadinha. Se ficar,
+           ele atrasa também o :hover do elemento — um cartão com 210ms de
+           atraso parece que não responde ao mouse. Então some assim que a
+           entrada termina. */
+        window.setTimeout(function () { el.style.transitionDelay = ''; }, 1000);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
     alvos.forEach(function (el, i) {

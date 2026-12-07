@@ -772,15 +772,30 @@ body.aviso-aberto .zap:hover{ transform:translateY(-84px) scale(1.07); }
 }
 .qcard{
   display:flex; flex-direction:column; background:#fff;
-  border:1px solid var(--linha); transition:box-shadow var(--t), border-color var(--t);
+  border:1px solid var(--linha);
+  /* a entrada (.rev) e o hover moram na mesma transition: como esta regra vem
+     depois de .rev no arquivo, ela substituiria a de la se listasse so o hover.
+     O hover usa translate, e nao transform, para nao brigar com o .rev. */
+  transition:opacity .85s ease, transform .85s cubic-bezier(.22,.61,.36,1),
+             translate .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.qcard:hover{ box-shadow:var(--sombra); border-color:var(--azul-suave-2); }
+.qcard:hover{
+  translate:0 -4px;
+  box-shadow:var(--sombra-lg);
+  border-color:var(--azul-suave-2);
+}
+.qcard:hover h3{ color:var(--azul); }
+.qcard-corpo h3{ transition:color .18s ease; }
 .qcard-foto{ position:relative; aspect-ratio:4/3; overflow:hidden; background:var(--azul-suave); }
 .qcard-foto img{
   width:100%; height:100%; object-fit:cover; display:block;
-  transition:transform .7s cubic-bezier(.22,.61,.36,1);
+  transition:transform .4s cubic-bezier(.22,.61,.36,1);
 }
-.qcard:hover .qcard-foto img{ transform:scale(1.05); }
+.qcard:hover .qcard-foto img{ transform:scale(1.045); }
+@media (prefers-reduced-motion:reduce){
+  .qcard:hover{ translate:none; }
+  .qcard:hover .qcard-foto img{ transform:none; }
+}
 .qcard-selo{
   position:absolute; left:0; top:15px; background:var(--navy); color:#fff;
   font-size:.66rem; letter-spacing:.15em; text-transform:uppercase;

@@ -47,6 +47,7 @@ ferramentas/        Scripts de manutenção, não vão para o ar
   pagina-404.py          Regera a 404.html
   pagina-privacidade.py  Regera a privacidade.html
   precos-cards.py        Copia os preços da tabela para os cartões de quarto
+  chaves-precos.py       Lista as 91 linhas de preço para importar no Wix
   tarifas.py             Confere a tabela de preços célula a célula
   tabela-precos.html     Tabela impressa do hotel, para conferência
 
@@ -230,20 +231,71 @@ Há **duas formas** de mudar esses valores:
 **1. Direto no HTML.** Abrir `reservas.html`, achar a tabela e trocar o número
 dentro do span. É o jeito mais simples e não depende de nada.
 
-**2. Pelo CMS do Wix.** `assets/js/precos.js` lê uma coleção do Wix e preenche os
-spans sozinho quando a página carrega, usando o SDK importado direto da CDN (sem
-build). Para ligar:
+**2. Pelo CMS do Wix.** `assets/js/precos.js` lê uma coleção do Wix e escreve
+os valores na página quando ela carrega, usando o SDK direto da CDN (sem build).
+É o caminho para quem não mexe em código: o hotel edita no painel do Wix e o
+site acompanha.
 
-1. No CMS do Wix, criar a coleção `Precos` com dois campos de texto, `chave` e
-   `valor`. Uma linha por preço — `chave` igual à chave acima
-   (`alta-superior-pensao-3`, `taxa`...), `valor` com o número (`800,00`).
-   Nas permissões da coleção, deixar a **leitura** como "Qualquer um".
-2. Em Configurações › Headless, criar um projeto OAuth e copiar o **Client ID**.
-3. Colar o Client ID na constante `CLIENT_ID`, no topo de `assets/js/precos.js`.
+Para ligar, uma vez só:
 
-A partir daí, mudar o preço no Wix muda o preço no site. Se o Wix não responder,
-ou se o Client ID estiver vazio, o site continua usando os valores escritos no
-HTML — nunca fica sem preço na tela.
+1. Gerar a lista de preços que o site tem hoje, pronta para importar:
+
+   ```powershell
+   python ferramentas/chaves-precos.py precos.csv
+   ```
+
+   São **91 linhas** (as 90 diárias das cinco tabelas, mais a `taxa`).
+2. No CMS do Wix, criar a coleção `Precos` com dois campos de **texto**, `chave`
+   e `valor`, e importar o `precos.csv`. Nas permissões da coleção, deixar a
+   **leitura** como "Qualquer um" — senão o site não enxerga.
+3. Em Configurações › Headless, criar um projeto OAuth e copiar o **Client ID**.
+4. Colar o Client ID na constante `CLIENT_ID`, no topo de `assets/js/precos.js`.
+
+A partir daí o dono do hotel muda o valor no Wix e pronto: a página de reservas
+e os onze cartões de acomodações passam a mostrar e a **calcular** com o valor
+novo, sem republicar o site e sem rodar nada. O `ferramentas/precos-cards.py` só
+é necessário enquanto os preços estiverem escritos no HTML.
+
+Se o Wix não responder, ou se o Client ID estiver vazio, o site usa os valores
+escritos no HTML — nunca fica sem preço na tela.
+
+### Como o preço chega até a conta
+
+```
+Wix (ou o HTML)  ->  <span data-preco="baixa-standard-cafe-3">
+                     <b data-card-preco="baixa-standard-cafe-3">
+                              |
+                     tarifario.js lê o número que está escrito ali
+                              |
+                     resumo da reserva
+```
+
+Não existe valor em dinheiro escrito dentro do JavaScript. Por isso trocar o
+número — no Wix ou no HTML — já muda a conta, e trocar só metade não acontece:
+o resumo recalcula sozinho quando os preços chegam (`precos:atualizados`).
+
+### Três coisas para saber antes de mexer em preço
+
+**O formato do número não atrapalha mais.** `1.040,00`, `1040,00`, `1.040`,
+`1040` e `1040.00` são todos lidos como mil e quarenta reais. A conta que lê
+isso mora em um lugar só, `window.Moeda`, em `main.js` — não faça outra cópia
+dela em outro arquivo.
+
+**O quarto de 6 pessoas não tem linha.** O valor sai de *5 pessoas ÷ 5 × 6*,
+tanto na tabela quanto nos cartões. Mexendo na linha de 5, o de 6 vai junto.
+Se um dia o hotel definir um preço próprio para 6, aí precisa de linha nova na
+tabela e de um ajuste em `MAX_PESSOAS_TABELA`, em `tarifario.js`.
+
+**Réveillon com 1 pessoa cobra como 2.** Isso está no código porque, no
+tarifário impresso, a linha de 1 pessoa do réveillon é idêntica à de 2. Se o
+hotel passar a ter um valor de réveillon realmente mais barato para uma pessoa,
+a tabela vai dizer uma coisa e o site vai cobrar a de duas — é o único lugar
+onde mudar um preço dá resultado errado. A regra está em `calcular()`, em
+`tarifario.js`.
+
+E lembre: **data e regra não são preço.** Quais dias são alta temporada, o
+réveillon cobrir até 5 diárias, o mínimo de 3 noites, o Planeta ser pacote de 2
+— isso fica em `tarifario.js` e não vem do Wix.
 
 ## Como o valor é calculado
 
