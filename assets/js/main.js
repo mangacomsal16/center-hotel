@@ -544,6 +544,44 @@
     });
   }
 
+  /* ---------- Galeria da página de um quarto ----------
+     Uma foto grande no palco e as miniaturas embaixo. As miniaturas usam
+     data-qfoto, e não data-foto, porque data-foto é o gatilho da lupa do
+     resto do site — aqui a miniatura só troca a foto do palco. */
+  var palco = $('.qdet-palco');
+  if (palco) {
+    var grande = $('img', palco);
+    var conta = $('.qdet-conta', palco);
+    var minis = $$('.qdet-miniaturas button');
+    var qAtual = 0;
+
+    function mostrarQuarto(i) {
+      if (!minis.length) return;
+      qAtual = (i + minis.length) % minis.length;
+      var b = minis[qAtual], mini = $('img', b);
+      grande.src = b.dataset.qfoto;
+      grande.alt = (mini && mini.alt) || '';
+      /* a primeira foto vem com fetchpriority alto; as seguintes não */
+      grande.removeAttribute('fetchpriority');
+      minis.forEach(function (o, n) {
+        if (n === qAtual) o.setAttribute('aria-current', 'true');
+        else o.removeAttribute('aria-current');
+      });
+      if (conta) conta.textContent = (qAtual + 1) + ' / ' + minis.length;
+    }
+
+    minis.forEach(function (b, i) {
+      b.addEventListener('click', function () { mostrarQuarto(i); });
+    });
+    $('.qdet-ant', palco).addEventListener('click', function () { mostrarQuarto(qAtual - 1); });
+    $('.qdet-prox', palco).addEventListener('click', function () { mostrarQuarto(qAtual + 1); });
+    grande.addEventListener('click', function () { mostrarQuarto(qAtual + 1); });
+    palco.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { mostrarQuarto(qAtual + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { mostrarQuarto(qAtual - 1); e.preventDefault(); }
+    });
+  }
+
   /* ---------- Revelar ao rolar ---------- */
   var alvos = $$('.rev');
   if ('IntersectionObserver' in window && alvos.length) {

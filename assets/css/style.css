@@ -845,3 +845,115 @@ body.aviso-aberto .zap:hover{ transform:translateY(-84px) scale(1.07); }
 .qcard-preco small{ display:block; font-size:.69rem; color:var(--cinza); letter-spacing:.03em; }
 .qcard-preco b{ font-size:1.32rem; font-weight:400; color:var(--navy); letter-spacing:-.025em; }
 .qcard-pe .btn{ padding:10px 17px; font-size:.79rem; }
+
+/* ---------- 24. Página de um tipo de quarto ----------
+   Duas colunas: a galeria à esquerda e a caixa de reserva à direita, que
+   acompanha a rolagem. No celular vira uma coluna só e a caixa desgruda. */
+.qdet{
+  display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  gap:clamp(24px,3vw,48px); align-items:start;
+  margin-bottom:clamp(44px,5vw,78px);
+}
+
+/* --- galeria --- */
+.qdet-palco{
+  position:relative; aspect-ratio:4/3; overflow:hidden;
+  background:var(--azul-suave); border:1px solid var(--linha);
+}
+.qdet-palco img{ width:100%; height:100%; object-fit:cover; display:block; cursor:pointer; }
+/* o titulo do cartao virou link para a pagina do quarto, mas continua
+   com a cara de titulo: quem muda de cor no hover e o cartao inteiro */
+.qcard-corpo h3 a{ color:inherit; }
+.qdet-seta{
+  position:absolute; top:50%; translate:0 -50%;
+  width:44px; height:44px; border:0; border-radius:50%; cursor:pointer;
+  background:rgba(255,255,255,.92); color:var(--navy);
+  display:grid; place-items:center; transition:var(--t);
+  box-shadow:0 2px 10px rgba(14,42,82,.18);
+}
+.qdet-seta:hover{ background:#fff; }
+.qdet-seta svg{ width:18px; height:18px; }
+.qdet-ant{ left:14px; } .qdet-prox{ right:14px; }
+.qdet-conta{
+  position:absolute; right:14px; bottom:14px; padding:4px 11px;
+  background:rgba(14,42,82,.78); color:#fff; font-size:.72rem; letter-spacing:.1em;
+}
+.qdet-miniaturas{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr));
+  gap:clamp(8px,1vw,12px); margin-top:clamp(8px,1vw,12px);
+}
+.qdet-miniaturas button{
+  display:block; width:100%; padding:0; cursor:pointer; overflow:hidden;
+  aspect-ratio:4/3; background:var(--azul-suave);
+  border:1px solid var(--linha); transition:border-color var(--t), opacity var(--t);
+  opacity:.72;
+}
+.qdet-miniaturas img{ width:100%; height:100%; object-fit:cover; display:block; }
+.qdet-miniaturas button:hover{ opacity:1; }
+.qdet-miniaturas button[aria-current="true"]{ opacity:1; border-color:var(--azul); }
+
+/* --- caixa de reserva --- */
+.qdet-reserva{
+  background:#fff; border:1px solid var(--linha); box-shadow:var(--sombra-lg);
+  position:sticky; top:calc(var(--topo-h) + 18px);
+}
+.qdet-valor{
+  margin:0; padding:clamp(20px,2.4vw,28px) clamp(20px,2.4vw,26px) 18px;
+  border-bottom:1px solid var(--linha); line-height:1.3;
+}
+.qdet-valor small{ display:block; font-size:.7rem; color:var(--cinza); letter-spacing:.06em; }
+.qdet-valor b{
+  display:block; margin:2px 0 3px;
+  font-size:clamp(1.9rem,3.4vw,2.5rem); font-weight:300;
+  color:var(--navy); letter-spacing:-.03em;
+}
+.qdet-form .campo{ border-right:0; border-bottom:1px solid var(--linha); }
+.qdet-form .btn{ width:100%; border-radius:0; padding-block:16px; }
+.qdet-zap{
+  margin:0; padding:14px clamp(20px,2.4vw,26px) 18px;
+  font-size:.82rem; color:var(--cinza); background:var(--azul-suave);
+  border-top:1px solid var(--linha);
+}
+.qdet-zap a{ color:var(--azul); font-weight:500; }
+.qdet-zap a:hover{ text-decoration:underline; }
+
+/* --- as fichas de baixo --- */
+.qdet-fichas{ border-top:1px solid var(--linha); }
+.qdet-ficha{
+  display:grid; grid-template-columns:minmax(0,220px) minmax(0,1fr);
+  gap:clamp(16px,3vw,48px);
+  padding:clamp(26px,3vw,38px) 0; border-bottom:1px solid var(--linha);
+}
+.qdet-ficha > h2{
+  margin:0; font-size:1rem; font-weight:600; color:var(--navy);
+  letter-spacing:.01em;
+}
+.qdet-ficha p{ margin:0 0 12px; max-width:70ch; }
+.qdet-ficha p:last-child{ margin-bottom:0; }
+.qdet-ficha a{ color:var(--azul); }
+.qdet-ficha a:hover{ text-decoration:underline; }
+.qdet-dados{
+  display:grid; grid-template-columns:auto 1fr; gap:8px clamp(16px,2vw,30px);
+  margin:0; align-items:baseline;
+}
+.qdet-dados dt{ font-size:.73rem; letter-spacing:.14em; text-transform:uppercase; color:var(--cinza); font-weight:600; }
+.qdet-dados dd{ margin:0; color:var(--grafite); }
+.qdet-amenidades{
+  list-style:none; margin:0; padding:0;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:14px 26px;
+}
+.qdet-amenidades li{ display:flex; align-items:center; gap:11px; font-size:.93rem; color:var(--grafite); }
+.qdet-amenidades svg{ width:20px; height:20px; flex:0 0 auto; stroke:var(--azul); fill:none; }
+
+@media (max-width:1024px){
+  .qdet{ grid-template-columns:minmax(0,1fr); }
+  .qdet-reserva{ position:static; }
+  .qdet-ficha{ grid-template-columns:minmax(0,1fr); gap:12px; }
+}
+@media (max-width:720px){
+  .qdet-miniaturas{ grid-template-columns:repeat(4,1fr); }
+  .qdet-seta{ width:38px; height:38px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .qdet-palco img{ transition:none; }
+}

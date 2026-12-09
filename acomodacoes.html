@@ -43,7 +43,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612071829">
+<link rel="stylesheet" href="assets/css/style.css?v=202612091121">
 <noscript><style>.rev{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -93,7 +93,7 @@
   <div class="wrap">
     <p class="migalhas"><a href="index.html">Início</a> &nbsp;/&nbsp; Acomodações</p>
     <h1>Acomodações</h1>
-    <p>Onze tipos de quarto, de uma a seis pessoas, a poucos metros das piscinas e da praia. Com ventilador de teto ou ar-condicionado.</p>
+    <p>Nove tipos de quarto, de duas a seis pessoas, a poucos metros das piscinas e da praia. Com ventilador de teto ou ar-condicionado.</p>
   </div>
 </section>
 
@@ -140,21 +140,21 @@
 </section>
 
 <!-- ====================== OS QUARTOS ======================
-     Os 11 tipos vieram do hotel. A unica diferenca entre Standard e
-     Superior e a climatizacao: Standard tem ventilador de teto,
-     Superior tem ar-condicionado.
-     Os valores sao os da BAIXA TEMPORADA com cafe da manha, iguais aos
-     da tabela em reservas.html. Mexendo na tabela, rodar:
-         python ferramentas/precos-cards.py
-     NOTA AO HOTEL: falta o Superior Duplo na lista — existe?
-     NOTA AO HOTEL: confirmar a disposicao de camas de cada tipo
-     (quantas de casal e quantas de solteiro) para entrar nos cartoes.
+     NAO EDITE OS CARTOES A MAO. Eles sao gerados a partir da lista
+     QUARTOS de ferramentas/paginas-quartos.py, que tambem monta as
+     paginas quarto-<tipo>.html. Mexeu na lista, rode:
+         python ferramentas/paginas-quartos.py
+         python ferramentas/sitemap.py
+     Os valores sao os da BAIXA TEMPORADA com cafe da manha e saem da
+     tabela de reservas.html, a unica fonte de preco do site.
+     NOTA AO HOTEL: confirmar a disposicao de camas e o tamanho de cada
+     tipo. Hoje so o Standard Duplo tem (18 m2, uma cama de casal).
      ========================================================= -->
 <section class="secao" id="quartos">
   <div class="wrap">
     <div class="cabeca rev">
       <div>
-        <h2>Onze tipos de quarto,<br>de uma pessoa a seis</h2>
+        <h2>Nove tipos de quarto,<br>de duas pessoas a seis</h2>
         <p class="chamada">Todos têm TV, banheiro privativo, roupa de cama e banho e limpeza diária. A única diferença entre o <b>Standard</b> e o <b>Superior</b> é a climatização: o Standard tem ventilador de teto, o Superior tem ar-condicionado.</p>
       </div>
       <a class="seta" href="reservas.html">Ver datas e valores</a>
@@ -166,55 +166,14 @@
 </svg>
 
     <div class="quartos-grade">
+<!-- CARTOES: inicio -->
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-solteiros.jpg" alt="Quarto com camas de solteiro e ventilador de teto" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto.jpg" alt="Quarto de casal do Center Hotel" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--standard">Standard</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Standard Single</h3>
-          <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg></span>1 pessoa</p>
-          <ul class="qcard-itens">
-          <li><svg><use href="#i-ok"/></svg><span class="destaque">Ventilador de teto</span></li>
-          <li><svg><use href="#i-ok"/></svg><span>TV</span></li>
-          <li><svg><use href="#i-ok"/></svg><span>Banheiro privativo</span></li>
-          <li><svg><use href="#i-ok"/></svg><span>Roupa de cama e banho</span></li>
-          </ul>
-          <div class="qcard-pe">
-            <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-standard-cafe-1">R$ 155</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=standard&amp;adultos=1">Ver datas</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="qcard rev">
-        <div class="qcard-foto">
-          <img src="assets/img/cama-detalhe.jpg" alt="Cama arrumada com as toalhas e os amenities do hotel" loading="lazy" width="1200" height="900">
-          <span class="qcard-selo qcard-selo--superior">Superior</span>
-        </div>
-        <div class="qcard-corpo">
-          <h3>Quarto Superior Single</h3>
-          <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg></span>1 pessoa</p>
-          <ul class="qcard-itens">
-          <li><svg><use href="#i-ok"/></svg><span class="destaque">Ar-condicionado</span></li>
-          <li><svg><use href="#i-ok"/></svg><span>TV</span></li>
-          <li><svg><use href="#i-ok"/></svg><span>Banheiro privativo</span></li>
-          <li><svg><use href="#i-ok"/></svg><span>Roupa de cama e banho</span></li>
-          </ul>
-          <div class="qcard-pe">
-            <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-superior-cafe-1">R$ 205</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=superior&amp;adultos=1">Ver datas</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="qcard rev">
-        <div class="qcard-foto">
-          <img src="assets/img/quarto.jpg" alt="Quarto de casal do Center Hotel" loading="lazy" width="1200" height="900">
-          <span class="qcard-selo qcard-selo--standard">Standard</span>
-        </div>
-        <div class="qcard-corpo">
-          <h3>Quarto Standard Duplo</h3>
+          <h3><a href="quarto-standard-duplo.html">Quarto Standard Duplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>2 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ventilador de teto</span></li>
@@ -224,18 +183,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-standard-cafe-2">R$ 230</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=standard&amp;adultos=2">Ver datas</a>
+            <a class="btn" href="quarto-standard-duplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-casal-solteiro.jpg" alt="Quarto com cama de casal e cama de solteiro" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-casal-solteiro.jpg" alt="Quarto com cama de casal e cama de solteiro" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--standard">Standard</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Standard Triplo</h3>
+          <h3><a href="quarto-standard-triplo.html">Quarto Standard Triplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>3 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ventilador de teto</span></li>
@@ -245,18 +204,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-standard-cafe-3">R$ 345</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=standard&amp;adultos=3">Ver datas</a>
+            <a class="btn" href="quarto-standard-triplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-estar.jpg" alt="Quarto familiar com TV e mesa de apoio" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-superior-ac.jpg" alt="Quarto Superior com ar-condicionado na parede" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--superior">Superior</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Superior Triplo</h3>
+          <h3><a href="quarto-superior-triplo.html">Quarto Superior Triplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>3 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ar-condicionado</span></li>
@@ -266,18 +225,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-superior-cafe-3">R$ 400</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=superior&amp;adultos=3">Ver datas</a>
+            <a class="btn" href="quarto-superior-triplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-familia.jpg" alt="Quarto familiar com duas camas, mesa e banheiro privativo" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-beliche-casal.jpg" alt="Quarto com beliche e cama ao lado" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--standard">Standard</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Standard Quádruplo</h3>
+          <h3><a href="quarto-standard-quadruplo.html">Quarto Standard Quádruplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>4 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ventilador de teto</span></li>
@@ -287,18 +246,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-standard-cafe-4">R$ 455</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=standard&amp;adultos=4">Ver datas</a>
+            <a class="btn" href="quarto-standard-quadruplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-casal-solteiro.jpg" alt="Quarto com cama de casal e cama de solteiro" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-duas-solteiro.jpg" alt="Quarto com duas camas de solteiro" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--superior">Superior</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Superior Quádruplo</h3>
+          <h3><a href="quarto-superior-quadruplo.html">Quarto Superior Quádruplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>4 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ar-condicionado</span></li>
@@ -308,18 +267,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-superior-cafe-4">R$ 510</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=superior&amp;adultos=4">Ver datas</a>
+            <a class="btn" href="quarto-superior-quadruplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-estar.jpg" alt="Quarto familiar com TV e mesa de apoio" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-familia.jpg" alt="Quarto de família do Center Hotel" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--standard">Standard</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Standard Quíntuplo</h3>
+          <h3><a href="quarto-standard-quintuplo.html">Quarto Standard Quíntuplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>5 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ventilador de teto</span></li>
@@ -329,18 +288,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-standard-cafe-5">R$ 560</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=standard&amp;adultos=5">Ver datas</a>
+            <a class="btn" href="quarto-standard-quintuplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-familia.jpg" alt="Quarto familiar com duas camas, mesa e banheiro privativo" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-tres-solteiro.jpg" alt="Quarto com três camas de solteiro" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--superior">Superior</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Superior Quíntuplo</h3>
+          <h3><a href="quarto-superior-quintuplo.html">Quarto Superior Quíntuplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>5 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ar-condicionado</span></li>
@@ -350,18 +309,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-superior-cafe-5">R$ 615</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=superior&amp;adultos=5">Ver datas</a>
+            <a class="btn" href="quarto-superior-quintuplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto.jpg" alt="Quarto de casal do Center Hotel" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-solteiros.jpg" alt="Quarto com várias camas de solteiro" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--standard">Standard</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Standard Sêxtuplo</h3>
+          <h3><a href="quarto-standard-sextuplo.html">Quarto Standard Sêxtuplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>6 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ventilador de teto</span></li>
@@ -371,18 +330,18 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-standard-cafe-6">R$ 672</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=standard&amp;adultos=6">Ver datas</a>
+            <a class="btn" href="quarto-standard-sextuplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
 
       <article class="qcard rev">
         <div class="qcard-foto">
-          <img src="assets/img/quarto-solteiros.jpg" alt="Quarto com camas de solteiro e ventilador de teto" loading="lazy" width="1200" height="900">
+          <img src="assets/img/quarto-estar.jpg" alt="Quarto com cantinho de estar" loading="lazy" width="900" height="1600">
           <span class="qcard-selo qcard-selo--superior">Superior</span>
         </div>
         <div class="qcard-corpo">
-          <h3>Quarto Superior Sêxtuplo</h3>
+          <h3><a href="quarto-superior-sextuplo.html">Quarto Superior Sêxtuplo</a></h3>
           <p class="qcard-gente"><span class="qcard-bonecos"><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg><svg><use href="#i-pessoa"/></svg></span>6 pessoas</p>
           <ul class="qcard-itens">
           <li><svg><use href="#i-ok"/></svg><span class="destaque">Ar-condicionado</span></li>
@@ -392,10 +351,11 @@
           </ul>
           <div class="qcard-pe">
             <p class="qcard-preco"><small>a partir de</small><b data-card-preco="baixa-superior-cafe-6">R$ 738</b><small>a diária, com café</small></p>
-            <a class="btn" href="reservas.html?apto=superior&amp;adultos=6">Ver datas</a>
+            <a class="btn" href="quarto-superior-sextuplo.html">Ver o quarto</a>
           </div>
         </div>
       </article>
+    <!-- CARTOES: fim -->
     </div>
 
     <p class="mini" style="margin-top:clamp(26px,3vw,38px);max-width:78ch">Valores por quarto e por diária, na baixa temporada, com café da manhã incluído. Alta temporada, réveillon, carnaval e Planeta Atlântida têm tabela própria, e há opção de pensão completa — tudo na <a href="reservas.html">página de reservas</a>. Crianças com menos de 5 anos não pagam.</p>
@@ -505,7 +465,7 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.9-1.6-.9-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
 </a>
 
-<script src="assets/js/main.js?v=202612071758" defer></script>
+<script src="assets/js/main.js?v=202612091121" defer></script>
 <script type="module" src="assets/js/precos.js?v=202612071758"></script>
 </body>
 </html>

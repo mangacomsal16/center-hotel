@@ -43,9 +43,11 @@ FOTOS.md            Lista das fotos que faltam, para pedir ao hotel
 
 ferramentas/        Scripts de manutenção, não vão para o ar
   comprimir-imagens.py   Reduz o peso das fotos e das logos
+  versao.py              Troca o selo ?v= do CSS e do JS nas páginas
   sitemap.py             Regera o sitemap.xml
   pagina-404.py          Regera a 404.html
   pagina-privacidade.py  Regera a privacidade.html
+  paginas-quartos.py     Monta as páginas quarto-*.html e os cartões
   precos-cards.py        Copia os preços da tabela para os cartões de quarto
   chaves-precos.py       Lista as 91 linhas de preço para importar no Wix
   tarifas.py             Confere a tabela de preços célula a célula
@@ -151,61 +153,85 @@ editar ou acrescentar botões, basta mexer no `data-pronta="..."` em `contato.ht
 
 Estes pontos estão marcados com `<!-- NOTA AO HOTEL ... -->` no HTML:
 
-1. **Falta o Superior Duplo?** A lista do hotel traz Single, Duplo, Triplo,
-   Quádruplo, Quíntuplo e Sêxtuplo no Standard, mas no Superior pula o Duplo.
-   Se existir, é só acrescentar um cartão — a tabela de preços já tem a linha
-   de 2 pessoas no Superior (R$ 280 na baixa, com café).
-2. **Disposição das camas de cada tipo** (`acomodacoes.html`) — quantas de casal
-   e quantas de solteiro em cada um dos onze quartos. Hoje os cartões mostram
-   só a lotação.
-3. **Frigobar e Wi-Fi** (`acomodacoes.html`) — confirmar se entram na lista dos
+1. **Falta o Superior Duplo?** No Standard existe o Duplo, no Superior não.
+   Se existir, é só acrescentar uma linha em `QUARTOS`, no
+   `ferramentas/paginas-quartos.py` — a tabela de preços já tem a linha de
+   2 pessoas no Superior (R$ 280 na baixa, com café).
+2. **Camas e tamanho de cada tipo** — só o Standard Duplo está confirmado
+   (18 m², uma cama de casal), que veio da ficha do site antigo. Nos outros
+   oito a ficha sai sem essas linhas, de propósito: não dá para adivinhar.
+   Confirmando, basta preencher `tamanho` e `camas` em `QUARTOS`.
+3. **As fotos de cada tipo** — as fotos foram distribuídas pelo que apareceu
+   nelas (beliche, duas camas de solteiro, ar-condicionado na parede). O hotel
+   mandou sem dizer de que quarto era cada uma, então vale conferir se cada
+   foto está no tipo certo. A lista está em `QUARTOS`.
+4. **Frigobar e Wi-Fi** (`acomodacoes.html`) — confirmar se entram na lista dos
    itens do quarto. O Wi-Fi tem placa no salão de jogos, mas não se sabe se
    pega nos quartos.
-4. **Horários de café da manhã, almoço e jantar** (`estrutura.html`).
-5. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
-6. **Fotos**: a lista do que falta fotografar está em `FOTOS.md`.
-7. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps
+5. **Horários de café da manhã, almoço e jantar** (`estrutura.html`).
+6. **Sessões de cinema e período da equipe de recreação** (`estrutura.html`).
+7. **Fotos**: a lista do que falta fotografar está em `FOTOS.md`.
+8. **Endereço**: o cartão traz "Rua Edith de Lourdes, 288" e o Google Maps
    registra "R. Edith Lurdes, 288". O site usa a grafia do cartão — vale
    conferir qual é a oficial.
 
 ## Os tipos de quarto
 
-O hotel tem **onze tipos**, de uma a seis pessoas. A única diferença entre
+O hotel tem **nove tipos**, de duas a seis pessoas. A única diferença entre
 **Standard** e **Superior** é a climatização: o Standard tem ventilador de teto,
 o Superior tem ar-condicionado. Tudo o mais é igual — TV, banheiro privativo,
 roupa de cama e banho, limpeza diária.
 
 | Pessoas | Standard | Superior |
 |---------|----------|----------|
-| 1 | Standard Single | Superior Single |
 | 2 | Standard Duplo | *(não existe na lista do hotel — confirmar)* |
 | 3 | Standard Triplo | Superior Triplo |
 | 4 | Standard Quádruplo | Superior Quádruplo |
 | 5 | Standard Quíntuplo | Superior Quíntuplo |
 | 6 | Standard Sêxtuplo | Superior Sêxtuplo |
 
-Os cartões ficam em `acomodacoes.html`, na seção `#quartos`. Cada um mostra a
-foto, a lotação em bonequinhos, a climatização, os itens e o valor "a partir de",
-e o botão leva para a página de reservas já com o tipo e o número de hóspedes
-preenchidos (`reservas.html?apto=superior&adultos=3`).
+Não existe quarto Single: quem viaja sozinho fica num Duplo pagando a tarifa
+de 1 pessoa, que a tabela de `reservas.html` já traz.
 
-### O preço dos cartões
+### Tudo sai de um arquivo só
 
-O "a partir de" é o valor da **baixa temporada com café da manhã**. A tabela de
-`reservas.html` continua sendo a única fonte dos preços — os cartões são uma
-cópia. Mexendo na tabela, rode:
+A lista `QUARTOS`, no começo de `ferramentas/paginas-quartos.py`, é a **única
+fonte** sobre os tipos de quarto. Dela saem duas coisas:
+
+- **`quarto-<tipo>.html`** — uma página por tipo, com galeria de fotos, valor,
+  formulário de reserva e a ficha do apartamento (acomoda, tamanho, camas,
+  o que tem no quarto, check-in e check-out, condições).
+- **a grade de cartões de `acomodacoes.html`**, entre os marcadores
+  `<!-- CARTOES: inicio -->` e `<!-- CARTOES: fim -->`.
+
+Por isso **não se edita cartão na mão**: a próxima rodação apaga. Mexeu na
+lista, rode os dois:
+
+```powershell
+python ferramentas/paginas-quartos.py
+```
+
+```powershell
+python ferramentas/sitemap.py
+```
+
+Acrescentar um tipo é acrescentar um `dict` em `QUARTOS` com `slug`, `nome`,
+`apto` (standard ou superior), `pessoas` e a lista de `fotos`. `tamanho` e
+`camas` são opcionais: sem eles, a ficha simplesmente não traz a linha.
+As fotos precisam existir em `assets/img/` — o script para e avisa se faltar.
+
+### O preço
+
+O "a partir de" é o valor da **baixa temporada com café da manhã**, e sai da
+tabela de `reservas.html`, a única fonte de preço do site. O gerador acima já
+pega de lá. Para só atualizar os valores, sem refazer as páginas:
 
 ```powershell
 python ferramentas/precos-cards.py
 ```
 
-Ele lê a tabela, reescreve os onze cartões e avisa o que mudou. Para o quarto
-de 6 pessoas, que não tem linha na tabela, ele aplica a regra do hotel: valor de
-5 dividido por 5 e multiplicado por 6.
-
-Acrescentando ou tirando um tipo de quarto, mexa direto no HTML dos cartões e
-deixe o `data-card-preco` com a chave certa da tabela
-(`baixa-<standard|superior>-cafe-<pessoas>`), que o script continua funcionando.
+Para o quarto de 6 pessoas, que não tem linha na tabela, vale a regra do hotel:
+valor de 5 dividido por 5 e multiplicado por 6.
 
 ## Preços
 
@@ -459,9 +485,34 @@ então o jeito certo é guardar o original em outro lugar.
 
 ## Cache dos arquivos
 
-Os links do CSS e dos JS nas páginas levam `?v=` com a data da última alteração.
-Ao mexer no `style.css` ou num `.js`, trocar esse número em todas as páginas faz
-o navegador buscar a versão nova em vez da guardada em cache.
+Os links do CSS e do JS nas páginas levam `?v=202612091830`, o minuto da última
+alteração. O navegador guarda o arquivo pelo endereço inteiro, então enquanto
+esse número não muda ele continua servindo a cópia velha — o visitante vê o
+site de ontem mesmo depois de publicar.
+
+Depois de mexer em `assets/css/style.css` ou `assets/js/main.js`:
+
+```powershell
+python ferramentas/versao.py
+```
+
+Ele troca o selo nas dezessete páginas de uma vez. Se rodar duas vezes no mesmo
+minuto, soma 1 ao número — senão a troca não valeria de nada.
+
+As páginas geradas (404, privacidade e as de quarto) copiam o selo de
+`grupos.html`, então **rode os geradores depois**:
+
+```powershell
+python ferramentas/paginas-quartos.py
+```
+
+```powershell
+python ferramentas/pagina-404.py
+```
+
+```powershell
+python ferramentas/pagina-privacidade.py
+```
 
 ## Publicação
 

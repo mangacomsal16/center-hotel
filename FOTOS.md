@@ -12,16 +12,37 @@ Dezesseis fotos novas entraram no site e resolveram boa parte da lista anterior:
 | `pula-pula.jpg` | Faixa do cinema e da recreação, galeria |
 | `banheiro.jpg` | Galeria da home |
 | `fachada.jpg` | Home e prévia do WhatsApp |
-| `quarto-casal-solteiro.jpg` | Cartões Triplo e Superior Quádruplo, home |
+| `quarto-casal-solteiro.jpg` | Capa do Standard Triplo, home |
 | `quarto-familia.jpg` | Capa de Acomodações, cartões, home |
-| `quarto-solteiros.jpg` | Cartões Single e Superior Sêxtuplo |
-| `cama-detalhe.jpg` | Cartão Superior Single, galeria |
+| `quarto-solteiros.jpg` | Capa do Standard Sêxtuplo |
+| `cama-detalhe.jpg` | Galeria do Standard Duplo e do Superior Triplo |
 | `sala-convivencia.jpg` | Acomodações, Grupos, home |
 | `recepcao-balcao.jpg` | Galeria da home |
 | `salgados.jpg`, `bolo.jpg`, `sobremesas.jpg`, `buffet-saladas.jpg` | Restaurante e galeria |
 
 A repetição caiu bastante: a foto mais usada passou de **7 vezes para 5**, e as
 36 fotos da galeria da home agora têm cada uma a sua legenda.
+
+## Já chegaram (9 de dezembro de 2026)
+
+Mais oito fotos de quarto. Com elas, **cada um dos nove tipos tem uma capa
+diferente** no cartão — não há mais foto repetida na página de Acomodações.
+
+| Foto | Onde está |
+|------|-----------|
+| `quarto-superior-ac.jpg` | Capa do Superior Triplo, galeria dos outros Superior |
+| `ar-condicionado.jpg` | Galeria de todos os quartos Superior |
+| `quarto-beliche-casal.jpg` | Capa do Standard Quádruplo |
+| `quarto-beliche.jpg` | Galeria do Quádruplo e do Sêxtuplo |
+| `quarto-duas-solteiro.jpg` | Capa do Superior Quádruplo |
+| `quarto-tres-solteiro.jpg` | Capa do Superior Quíntuplo |
+| `quarto-casal-enxoval.jpg` | Galeria do Standard Duplo |
+| `quarto-casal-solteiro-janela.jpg` | Galeria do Triplo e do Sêxtuplo |
+
+**Importante:** as fotos vieram sem dizer de que tipo de quarto era cada uma.
+Elas foram distribuídas pelo que aparece nelas — beliche, duas camas de
+solteiro, ar-condicionado na parede. Vale o hotel conferir se cada foto caiu no
+tipo certo; a lista está em `QUARTOS`, no `ferramentas/paginas-quartos.py`.
 
 ---
 
@@ -35,21 +56,24 @@ A repetição caiu bastante: a foto mais usada passou de **7 vezes para 5**, e a
 | 2 | **Recreação com as crianças** — gincana, brincadeira na área de lazer | 2 | O site promete equipe de recreação na temporada e não mostra ninguém. (Precisa de autorização dos pais — ver o fim desta página.) |
 | 3 | **Praia de Santa Terezinha** — a praia e, se der, a quadra do hotel até a areia | 2 | "A 150 metros da praia" é o argumento mais repetido do site e nunca aparece. |
 | 4 | **Mesa de tênis de mesa, em uso** | 1 | Aparece ao fundo na foto do salão, nunca sozinha. |
-| 5 | **Quarto com ar-condicionado** — enquadrando o aparelho ligado | 2 | Metade dos onze tipos de quarto é Superior, e a única diferença é o ar-condicionado. Hoje não há uma foto que prove isso: todas as fotos de quarto mostram ventilador de teto. |
+| 5 | **Mais um quarto Superior** — outro ambiente, com o ar-condicionado no enquadramento | 2 | Chegou uma foto de Superior (`quarto-superior-ac.jpg`) e um detalhe do aparelho. São as únicas: hoje as quatro páginas de Superior dividem as mesmas duas fotos. |
 | 6 | **Estacionamento** | 1 | Está nas perguntas prontas do formulário de contato. |
 
-### Prioridade 2 — uma foto por tipo de quarto
+### Prioridade 2 — fotos de verdade de cada tipo
 
-A página de Acomodações tem **onze cartões** e só **seis** fotos de quarto, então
-algumas aparecem duas vezes. O ideal é uma foto de cada tipo, sempre em pé
-(vertical), com a cama feita:
+A capa de cada um dos nove tipos já é diferente, mas as galerias ainda se
+cruzam: os quatro tipos Superior dividem as mesmas duas fotos, e nenhuma foto
+foi tirada sabendo de que tipo era o quarto.
 
-Standard Single · Superior Single · Standard Duplo · Standard Triplo ·
-Superior Triplo · Standard Quádruplo · Superior Quádruplo · Standard Quíntuplo ·
-Superior Quíntuplo · Standard Sêxtuplo · Superior Sêxtuplo
+O ideal é **três fotos de cada tipo** — o ambiente inteiro, as camas e o
+banheiro — em pé (vertical), com a cama feita, anotando o tipo de cada uma:
 
-São **11 fotos**. Fotografando um Superior, deixe o ar-condicionado no
-enquadramento — é o que separa ele do Standard.
+Standard Duplo · Standard Triplo · Superior Triplo · Standard Quádruplo ·
+Superior Quádruplo · Standard Quíntuplo · Superior Quíntuplo ·
+Standard Sêxtuplo · Superior Sêxtuplo
+
+Fotografando um Superior, deixe o ar-condicionado no enquadramento — é o que
+separa ele do Standard.
 
 ### Prioridade 3 — para arejar o resto
 

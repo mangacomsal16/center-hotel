@@ -16,6 +16,11 @@ paginas = [
     ("privacidade.html", "0.2", "yearly"),
 ]
 
+# as paginas de cada tipo de quarto entram sozinhas: sao geradas por
+# ferramentas/paginas-quartos.py e mudam junto com a lista QUARTOS de la
+paginas += [(os.path.basename(c), "0.7", "monthly")
+            for c in sorted(glob.glob(os.path.join(base, "quarto-*.html")))]
+
 hoje = time.strftime("%Y-%m-%d")
 linhas = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<!-- Mapa do site do Center Hotel. Gerado por ferramentas/sitemap.py. -->',
