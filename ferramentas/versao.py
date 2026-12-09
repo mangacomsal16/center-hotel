@@ -5,7 +5,7 @@ Troca o selo de versao do CSS e do JS em todas as paginas.
 O endereco do estilo e do script leva um "?v=202612091830". O navegador
 guarda o arquivo pelo endereco inteiro, entao enquanto o selo nao muda ele
 continua servindo a copia velha — o visitante ve o site de ontem. Depois de
-mexer em assets/css/style.css ou assets/js/main.js, rode:
+mexer em qualquer arquivo de assets/css ou assets/js, rode:
 
     python ferramentas/versao.py
 
@@ -18,7 +18,8 @@ grupos.html, entao rode os geradores DEPOIS deste script.
 import io, os, re, sys, glob, datetime
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PADRAO = re.compile(r'((?:style\.css|main\.js)\?v=)(\d+)')
+# qualquer .css ou .js nosso, para nenhum arquivo ficar com selo velho
+PADRAO = re.compile(r'(assets/(?:css|js)/[a-z0-9-]+\.(?:css|js)\?v=)(\d+)')
 
 
 def main():

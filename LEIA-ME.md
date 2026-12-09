@@ -200,7 +200,10 @@ fonte** sobre os tipos de quarto. Dela saem duas coisas:
 
 - **`quarto-<tipo>.html`** — uma página por tipo, com galeria de fotos, valor,
   formulário de reserva e a ficha do apartamento (acomoda, tamanho, camas,
-  o que tem no quarto, check-in e check-out, condições).
+  o que tem no quarto, check-in e check-out, condições). Clicar na foto grande
+  (ou na lupinha do canto) abre ela em tela cheia, com seta e Esc — é a mesma
+  lupa da galeria da home, que agora recebe a lista de fotos de quem chama
+  (`window.Lupa.abrir`, em `assets/js/main.js`).
 - **a grade de cartões de `acomodacoes.html`**, entre os marcadores
   `<!-- CARTOES: inicio -->` e `<!-- CARTOES: fim -->`.
 
@@ -369,6 +372,35 @@ O calendário da página de reservas **bloqueia** as saídas que não chegam ao
 mínimo: escolhida a chegada, os dias que dariam uma estadia curta demais ficam
 desabilitados e aparece um aviso dizendo a partir de quando dá para sair. Quem
 chega pela barra da home com datas curtas tem a saída empurrada até o mínimo.
+
+### Escolher o tipo de quarto na reserva
+
+Em cima do resumo há um **Tipo de quarto** com os nove: Standard Duplo até
+Superior Sêxtuplo. Ele e os contadores de hóspedes dizem a mesma coisa de dois
+jeitos, e por isso andam juntos:
+
+- **escolheu o tipo** → o quarto fica com a lotação dele (Quíntuplo → 5 pessoas)
+  e o **+** trava aí;
+- **mexeu nos contadores** → o nome do tipo acompanha (tirou uma pessoa de um
+  Quíntuplo, virou Quádruplo).
+
+Isso é de propósito: **a tabela do hotel cobra por número de pessoas, não pelo
+nome do quarto**. Dizer "Quádruplo com 2 pessoas" seria mostrar um nome e cobrar
+outro valor. Se um dia o hotel passar a cobrar pelo quarto e não pela pessoa,
+isso aqui muda — é em `tipoSegueOsHospedes` e `encherAteALotacao`, em
+`assets/js/reservas.js`.
+
+O select guarda `"<categoria>-<lotação>"`, por exemplo `superior-4`, e o campo
+escondido `apto` continua existindo com `standard` ou `superior`, que é o que a
+conta usa.
+
+Quem chega da página de um quarto chega com ele escolhido: o botão de lá manda
+`reservas.html?quarto=superior-4&...`. Link antigo com `?apto=superior` ainda
+funciona.
+
+> **Ordem importa:** o tipo tem de ser aplicado **antes** do número de pessoas.
+> O contador se redesenha cortando o valor no teto, então pedir 5 pessoas com o
+> teto de Duplo ainda ligado devolve 2.
 
 ### Contador de hóspedes
 

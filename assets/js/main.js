@@ -507,31 +507,52 @@
     estado();
   });
 
-  /* ---------- Galeria com lupa ---------- */
+  /* ---------- Galeria com lupa ----------
+     A lupa nao e mais so da galeria da home: a pagina de cada quarto abre
+     ela com a propria lista de fotos. Por isso a lista deixou de ser fixa e
+     virou argumento de window.Lupa.abrir(lista, i, aoFechar), onde cada
+     item e { src, alt }. Quem fecha recebe de volta a foto em que parou,
+     para a pagina acompanhar. */
   var lupa = $('.lupa');
   if (lupa) {
-    var fotos = $$('[data-foto]');
     var alvo = $('.lupa img');
-    var conta = $('.lupa .conta');
+    var contaLupa = $('.lupa .conta');
+    var lista = [];
     var atual = 0;
+    var aoFechar = null;
 
     function mostrar(i) {
-      if (!fotos.length) return;
-      atual = (i + fotos.length) % fotos.length;
-      var b = fotos[atual], img = $('img', b);
-      alvo.src = b.dataset.foto || (img && img.src);
-      alvo.alt = (img && img.alt) || '';
-      if (conta) conta.textContent = (atual + 1) + ' / ' + fotos.length;
+      if (!lista.length) return;
+      atual = (i + lista.length) % lista.length;
+      alvo.src = lista[atual].src;
+      alvo.alt = lista[atual].alt || '';
+      if (contaLupa) contaLupa.textContent = (atual + 1) + ' / ' + lista.length;
     }
-    function abrir(i) {
-      mostrar(i);
+    function abrir(novaLista, i, aviso) {
+      if (!novaLista || !novaLista.length) return;
+      lista = novaLista;
+      aoFechar = aviso || null;
+      mostrar(i || 0);
       lupa.classList.add('ativa');
       document.body.style.overflow = 'hidden';
       var f = $('.fechar', lupa); if (f) f.focus();
     }
-    function fechar() { lupa.classList.remove('ativa'); document.body.style.overflow = ''; }
+    function fechar() {
+      lupa.classList.remove('ativa');
+      document.body.style.overflow = '';
+      if (aoFechar) { aoFechar(atual); aoFechar = null; }
+    }
 
-    fotos.forEach(function (b, i) { b.addEventListener('click', function () { abrir(i); }); });
+    /* a galeria da home e das paginas internas: botoes com data-foto */
+    var fotos = $$('[data-foto]');
+    var daPagina = fotos.map(function (b) {
+      var img = $('img', b);
+      return { src: b.dataset.foto || (img && img.src), alt: (img && img.alt) || '' };
+    });
+    fotos.forEach(function (b, i) {
+      b.addEventListener('click', function () { abrir(daPagina, i); });
+    });
+
     $('.lupa .fechar').addEventListener('click', fechar);
     $('.lupa .ant').addEventListener('click', function () { mostrar(atual - 1); });
     $('.lupa .prox').addEventListener('click', function () { mostrar(atual + 1); });
@@ -542,6 +563,8 @@
       if (e.key === 'ArrowRight') mostrar(atual + 1);
       if (e.key === 'ArrowLeft') mostrar(atual - 1);
     });
+
+    window.Lupa = { abrir: abrir };
   }
 
   /* ---------- Galeria da página de um quarto ----------
@@ -551,7 +574,7 @@
   var palco = $('.qdet-palco');
   if (palco) {
     var grande = $('img', palco);
-    var conta = $('.qdet-conta', palco);
+    var contaQuarto = $('.qdet-conta', palco);
     var minis = $$('.qdet-miniaturas button');
     var qAtual = 0;
 
@@ -567,7 +590,17 @@
         if (n === qAtual) o.setAttribute('aria-current', 'true');
         else o.removeAttribute('aria-current');
       });
-      if (conta) conta.textContent = (qAtual + 1) + ' / ' + minis.length;
+      if (contaQuarto) contaQuarto.textContent = (qAtual + 1) + ' / ' + minis.length;
+    }
+
+    /* as mesmas fotos, do tamanho que a tela deixar, quando clica na grande */
+    var fotosQuarto = minis.map(function (b) {
+      var mini = $('img', b);
+      return { src: b.dataset.qfoto, alt: (mini && mini.alt) || '' };
+    });
+    function ampliar() {
+      if (window.Lupa) window.Lupa.abrir(fotosQuarto, qAtual, mostrarQuarto);
+      else mostrarQuarto(qAtual + 1);   /* sem a lupa, pelo menos passa a foto */
     }
 
     minis.forEach(function (b, i) {
@@ -575,10 +608,13 @@
     });
     $('.qdet-ant', palco).addEventListener('click', function () { mostrarQuarto(qAtual - 1); });
     $('.qdet-prox', palco).addEventListener('click', function () { mostrarQuarto(qAtual + 1); });
-    grande.addEventListener('click', function () { mostrarQuarto(qAtual + 1); });
+    grande.addEventListener('click', ampliar);
+    var botaoZoom = $('.qdet-zoom', palco);
+    if (botaoZoom) botaoZoom.addEventListener('click', ampliar);
     palco.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { mostrarQuarto(qAtual + 1); e.preventDefault(); }
       if (e.key === 'ArrowLeft') { mostrarQuarto(qAtual - 1); e.preventDefault(); }
+      if (e.key === 'Enter' && e.target === grande) { ampliar(); e.preventDefault(); }
     });
   }
 

@@ -198,9 +198,11 @@ def cartao(q, tab, com_rev=True):
 # ---------------------------------------------------------------------------
 def galeria(q):
     palco = '''        <div class="qdet-palco">
-          <img id="qfoto" src="assets/img/%s" alt="%s" width="900" height="1600" fetchpriority="high">
+          <img id="qfoto" src="assets/img/%s" alt="%s" width="900" height="1600" fetchpriority="high"
+               tabindex="0" role="button" aria-label="Ver a foto em tela cheia">
           <button class="qdet-seta qdet-ant" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button class="qdet-seta qdet-prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="qdet-zoom" type="button" aria-label="Ver a foto em tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6M11 8v6M8 11h6"/></svg></button>
           <span class="qdet-conta" aria-hidden="true">1 / %d</span>
         </div>''' % (q["fotos"][0], alt(q["fotos"][0]), len(q["fotos"]))
 
@@ -297,7 +299,9 @@ def caixa_reserva(q, tab):
           <small>por noite, com café da manhã</small>
         </p>
         <form class="qdet-form" data-reserva action="reservas.html" method="get">
-          <input type="hidden" name="apto" value="%s">
+          <!-- leva o tipo inteiro, nao so a categoria: a pagina de reservas
+               abre com este quarto escolhido -->
+          <input type="hidden" name="quarto" value="%s">
           <div class="campo">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
             <div><label for="qe">Chegada</label><input type="date" id="qe" name="entrada" data-quando="entrada" max="2027-02-27"></div>
@@ -323,7 +327,7 @@ def caixa_reserva(q, tab):
         </form>
         <p class="qdet-zap">Prefere falar com alguém?
           <a href="https://wa.me/5551993731024" target="_blank" rel="noopener">Chamar a recepção no WhatsApp</a></p>
-      </aside>''' % (chave(q), reais(valor(tab, q)), q["apto"],
+      </aside>''' % (chave(q), reais(valor(tab, q)), "%s-%d" % (q["apto"], q["pessoas"]),
                      q["pessoas"], q["pessoas"], q["pessoas"], q["pessoas"],
                      q["pessoas"], q["pessoas"] - 1)
 
@@ -426,6 +430,15 @@ def pagina(q, tab, modelo):
 </section>
 
 </main>
+
+<!-- a foto em tela cheia; quem abre e o clique na foto grande da galeria -->
+<div class="lupa" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button class="fechar" type="button" aria-label="Fechar">&times;</button>
+  <button class="nav ant" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <img src="" alt="">
+  <button class="nav prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="conta"></span>
+</div>
 
 ''' + rodape
 

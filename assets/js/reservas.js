@@ -175,6 +175,36 @@
     return v === 0 ? 'menos de 1 ano' : v + (v === 1 ? ' ano' : ' anos');
   }
 
+  /* ---------- Tipo de quarto ----------
+     O select "Tipo de quarto" e os contadores de hospedes dizem a mesma
+     coisa de dois jeitos: Standard Triplo E um quarto Standard com tres
+     pessoas. A tabela do hotel cobra por numero de pessoas, nao pelo nome
+     do quarto, entao os dois andam juntos: escolher o tipo enche o quarto
+     ate a lotacao, e mexer nos contadores troca o nome do tipo.
+     O valor do select e "<categoria>-<lotacao>", por exemplo superior-4. */
+  var NOME_LOTACAO = { 2: 'Duplo', 3: 'Triplo', 4: 'Quádruplo', 5: 'Quíntuplo', 6: 'Sêxtuplo' };
+
+  function tipoEscolhido() {
+    var sel = $('[name="quarto"]');
+    var partes = ((sel && sel.value) || 'standard-2').split('-');
+    var lotacao = parseInt(partes[1], 10) || 2;
+    return {
+      valor: partes[0] + '-' + lotacao,
+      apto: partes[0] === 'superior' ? 'superior' : 'standard',
+      lotacao: Math.max(1, Math.min(MAX_HOSPEDES, lotacao)),
+    };
+  }
+
+  function nomeDoTipo(t) {
+    return ROTULO_APTO[t.apto] + ' ' + (NOME_LOTACAO[t.lotacao] || t.lotacao + ' pessoas');
+  }
+
+  /* existe esse tipo na lista? Superior comeca no Triplo */
+  function temTipo(valor) {
+    var sel = $('[name="quarto"]');
+    return !!(sel && $$('option', sel).some(function (o) { return o.value === valor; }));
+  }
+
   function quantosQuartos() {
     var campo = $('[name="quartos"]');
     var n = parseInt(campo ? campo.value : 1, 10) || 1;
@@ -255,6 +285,74 @@
       titulo.hidden = n === 1;
       montarIdadesQuarto(bloco, i);
     });
+    aplicarLotacao();
+  }
+
+  /* o teto de hospedes de cada quarto e a lotacao do tipo escolhido:
+     num Duplo o + de adultos para em 2, num Sextuplo em 6 */
+  /* o teto de hospedes de cada contador passa a ser a lotacao do tipo.
+     Tem de vir ANTES de mexer nos numeros: o contador se redesenha cortando
+     o valor no teto, entao encher um Quintuplo com o teto de Duplo ainda
+     ligado devolve 2 pessoas. */
+  function aplicarTeto() {
+    var teto = tipoEscolhido().lotacao;
+    $$('[data-quarto] [data-contador][data-grupo="hospedes"]').forEach(function (c) {
+      c.dataset.grupoMax = String(teto);
+    });
+  }
+
+  function aplicarLotacao() {
+    var teto = tipoEscolhido().lotacao;
+    aplicarTeto();
+    $$('[data-quarto]').forEach(function (bloco, i) {
+      /* quem passou do teto desce: primeiro as criancas, o adulto fica */
+      var ad = $('[name="adultos' + i + '"]', bloco);
+      var cr = $('[name="criancas' + i + '"]', bloco);
+      if (!ad || !cr) return;
+      var c = Math.max(0, Math.min(parseInt(cr.value, 10) || 0, teto - 1));
+      var a = Math.max(1, Math.min(parseInt(ad.value, 10) || 1, teto - c));
+      cr.value = String(c);
+      ad.value = String(a);
+      montarIdadesQuarto(bloco, i);
+    });
+    redesenharContadores();
+  }
+
+  /* mexer no input escondido nao redesenha nada sozinho: o numero na tela e
+     o + travado no teto saem daqui */
+  function redesenharContadores() {
+    if (window.Contadores && window.Contadores.desenhar) {
+      $$('[data-quarto] [data-contador]').forEach(window.Contadores.desenhar);
+    }
+  }
+
+  /* escolheu o tipo: o quarto passa a ter a lotacao do tipo */
+  function encherAteALotacao() {
+    var teto = tipoEscolhido().lotacao;
+    aplicarTeto();
+    $$('[data-quarto]').forEach(function (bloco, i) {
+      var ad = $('[name="adultos' + i + '"]', bloco);
+      var cr = $('[name="criancas' + i + '"]', bloco);
+      if (!ad || !cr) return;
+      var c = Math.min(parseInt(cr.value, 10) || 0, teto - 1);
+      cr.value = String(Math.max(0, c));
+      ad.value = String(Math.max(1, teto - c));
+      montarIdadesQuarto(bloco, i);
+    });
+    redesenharContadores();
+  }
+
+  /* mexeu nos contadores: o nome do tipo acompanha o quarto mais cheio */
+  function tipoSegueOsHospedes(quartos) {
+    var sel = $('[name="quarto"]');
+    if (!sel) return;
+    var t = tipoEscolhido();
+    var maior = quartos.reduce(function (m, q) { return Math.max(m, q.a + q.c); }, 1);
+    maior = Math.max(2, Math.min(MAX_HOSPEDES, maior));
+    var alvo = t.apto + '-' + maior;
+    /* Superior nao tem Duplo: uma pessoa so num Superior continua Triplo */
+    if (!temTipo(alvo)) return;
+    if (sel.value !== alvo) sel.value = alvo;
   }
 
   /* o que há em cada quarto, na ordem */
@@ -284,11 +382,23 @@
     return d;
   }
 
+  var tipoAnterior = null;
+
   function atualizar() {
     montarQuartos();
+    /* trocou o tipo no select? os quartos passam a ter a lotacao dele.
+       nao trocou? e o tipo que vai atras dos contadores */
+    var t = tipoEscolhido();
+    if (tipoAnterior !== null && t.valor !== tipoAnterior) encherAteALotacao();
+    else tipoSegueOsHospedes(estadoQuartos());
+    tipoAnterior = tipoEscolhido().valor;
+
     var quartos = estadoQuartos();
     var aptos = quartos.length;
-    var apto = ($('[name="apto"]') || {}).value || 'standard';
+    var apto = tipoEscolhido().apto;
+    /* o campo escondido continua existindo: e o que vai na URL e no FormData */
+    var campoApto = $('[name="apto"]');
+    if (campoApto) campoApto.value = apto;
     var regime = ($('[name="regime"]') || {}).value || 'cafe';
     var taxa = preco('taxa');
     var T = window.Tarifario;
@@ -320,7 +430,7 @@
       textoHospedes(somaA, somaC, aptos === 1 ? idades : null)
       + (naoPagam > 0 ? ' · ' + pagam + (pagam === 1 ? ' paga' : ' pagam') : '');
     $('[data-res="quartos"]').textContent =
-      aptos + (aptos === 1 ? ' quarto ' : ' quartos ') + ROTULO_APTO[apto] +
+      aptos + (aptos === 1 ? ' quarto ' : ' quartos ') + nomeDoTipo(tipoEscolhido()) +
       ', ' + ROTULO_REGIME[regime];
 
     /* com mais de um quarto, quem fica em cada um */
@@ -367,7 +477,7 @@
       L.push('• Saída: ' + br(saida));
       if (n) L.push('• Noites: ' + n);
       L.push('• Hóspedes: ' + textoHospedes(somaA, somaC, aptos === 1 ? idades : null));
-      L.push('• Quartos: ' + aptos + ' ' + ROTULO_APTO[apto] + ', ' + ROTULO_REGIME[regime]);
+      L.push('• Quartos: ' + aptos + ' ' + nomeDoTipo(tipoEscolhido()) + ', ' + ROTULO_REGIME[regime]);
       if (aptos > 1) {
         quartos.forEach(function (q, i) {
           L.push('   – Quarto ' + (i + 1) + ': ' + textoQuarto(q));
@@ -414,11 +524,33 @@
     }
     porValor($('[name="quartos"]'), q.get('quartos'));
     montarQuartos();
+
+    /* O tipo de quarto vem ANTES dos hóspedes: e ele que diz qual e o teto
+       de cada contador, e um numero acima do teto do momento e cortado na
+       hora. Chegar com "5 pessoas" num teto de 2 devolveria 2.
+         "quarto=standard-5" e o jeito novo, da pagina de cada quarto;
+         "apto=superior" sozinho ainda funciona, por causa de link velho. */
+    var vindo = q.get('quarto');
+    if (!vindo && q.get('apto')) {
+      var a0 = q.get('apto') === 'superior' ? 'superior' : 'standard';
+      var minimo = a0 === 'superior' ? 3 : 2;   /* Superior comeca no Triplo */
+      var p0 = parseInt(q.get('adultos') || '0', 10) + parseInt(q.get('criancas') || '0', 10);
+      vindo = a0 + '-' + Math.max(minimo, Math.min(MAX_HOSPEDES, p0 || minimo));
+    }
+    if (vindo && temTipo(vindo)) {
+      $('[name="quarto"]').value = vindo;
+      aplicarTeto();
+      tipoAnterior = vindo;   /* ja chega escolhido: nao e uma troca do hospede */
+    }
+
     /* os hóspedes que vieram da barra da home ficam no quarto 1 */
     porValor($('[name="adultos0"]'), q.get('adultos'));
     porValor($('[name="criancas0"]'), q.get('criancas'));
-    /* tipo de quarto e regime, vindos dos cartões de acomodações */
-    porValor($('[name="apto"]'), q.get('apto'));
+    /* sem numero de pessoas na URL, o quarto chega cheio: assim o tipo
+       escolhido e o resumo dizem a mesma coisa */
+    if (vindo && temTipo(vindo) && !q.get('adultos')) encherAteALotacao();
+    aplicarLotacao();
+
     porValor($('[name="regime"]'), q.get('regime'));
     if (entrada) {
       var m = doIso(entrada);
